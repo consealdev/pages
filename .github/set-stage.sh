@@ -2,15 +2,15 @@
 #
 # Points an assembled site at one stage: pre (pre.conseal.dev) or prod (conseal.dev).
 #
-# The pages carry nothing that differs between the stages. Their canonical addresses and the docs' sitemap name
+# The pages carry nothing that differs between the stages. Their canonical addresses and the sitemaps name
 # conseal.dev on both, so the same files go to pre and then to prod: what was looked at on pre is what ships.
 # What a stage adds is beside the pages:
 #
 #   pre    a CNAME of pre.conseal.dev, which GitHub Pages reads from the gh-pages branch of consealdev/pages-pre, and
 #          a robots.txt that disallows everything, so pre stays out of search results.
-#   prod   the site as assembled. No CNAME: the custom domain of conseal.dev is set in the Pages settings of
-#          consealdev/pages, which a workflow deploy reads in place of a file. A robots.txt is optional, and when
-#          there is one it must not disallow everything.
+#   prod   www/robots.txt as it is, which allows everything and names the sitemap. No CNAME: the custom domain of
+#          conseal.dev is set in the Pages settings of consealdev/pages, which a workflow deploy reads in place of
+#          a file.
 #
 # Then it checks what it wrote, so a stage never ships with another stage's host or robots.txt.
 #
@@ -39,6 +39,11 @@ case "$stage" in
         ;;
 esac
 
+if [ ! -f "$site/robots.txt" ]; then
+    echo "::error::$site/robots.txt is missing"
+    exit 1
+fi
+
 if [ "$stage" = pre ]; then
     if [ "$(tr -d '[:space:]' < "$site/CNAME")" != "pre.conseal.dev" ]; then
         echo "::error file=$site/CNAME::CNAME is not pre.conseal.dev"
@@ -53,7 +58,7 @@ else
         echo "::error file=$site/CNAME::prod has a CNAME: conseal.dev is set in the repository's Pages settings, and a file here would only be a second place to say it"
         exit 1
     fi
-    if [ -f "$site/robots.txt" ] && grep -qx 'Disallow: /' "$site/robots.txt"; then
+    if grep -qx 'Disallow: /' "$site/robots.txt"; then
         echo "::error file=$site/robots.txt::prod's robots.txt disallows everything"
         exit 1
     fi
