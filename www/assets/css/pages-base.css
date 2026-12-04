@@ -184,6 +184,24 @@ code { font-family: var(--rl-font-mono); font-size: 0.875em; background: var(--b
     color: var(--text);
     white-space: nowrap;
 }
+/* The stage the page is served from, on pre and local only: a small pill after the name, muted, in the outline of
+   the header's other edges (user, 2026-12-04). The shared bundle marks the page's root with it (`stage.ts` in the
+   portal); prod's pages carry no mark, so they show nothing. */
+/* 0.75rem from the name on every site and in the portal: the logo row's own 0.42em gap (of its 1rem), and the rest
+   here (user, 2026-12-04) */
+:root[data-stage] .nav-logo::after {
+    margin-left: calc(0.75rem - 0.42rem);
+    padding: 0.125rem 0.5rem;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    color: var(--text-muted);
+    font-size: 0.75rem;
+    font-weight: 500;
+    line-height: 1.2;
+    white-space: nowrap;
+}
+:root[data-stage="pre"] .nav-logo::after { content: "pre"; }
+:root[data-stage="local"] .nav-logo::after { content: "local"; }
 .nav-links a { font-size: 0.9375rem; color: var(--text-muted); transition: color .15s; }
 .nav-links a:hover { color: var(--text); }
 .nav-links a.active { color: var(--text); font-weight: 500; }
