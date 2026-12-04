@@ -44,6 +44,10 @@ cp -a "$docs/." "$out/docs/"
 # The license page is a shell until its text, the Commercial License, is rendered into it.
 node docs-site/scripts/render-license.mjs "$out"
 
+# The footer, which product-pages.js draws, written into the pages' HTML for a reader that doesn't run script. Its links
+# carry the placeholders the bundle does, which set-stage.sh fills for each stage.
+node docs-site/scripts/prerender-footer.mjs "$out" https://conseal.dev/
+
 # The visit counter. The docs load it from their own head (docs-site/astro.config.mjs), and the home page here, from
 # the same OPENPANEL_CLIENT_ID. A build without it loads no counter. The id goes into HTML, so it is checked first.
 if [ -n "${OPENPANEL_CLIENT_ID:-}" ]; then

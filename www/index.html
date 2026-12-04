@@ -16,10 +16,10 @@
         }
     </script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Conseal — Zero-Knowledge Sync</title>
+    <title>Conseal — Privacy as design</title>
     <meta name="description" content="Conseal seals your web app's data on the user's device and syncs it across their devices through a server that only ever sees ciphertext." />
     <link rel="canonical" href="https://conseal.dev/" />
-    <meta property="og:title" content="Conseal — Zero-Knowledge Sync" />
+    <meta property="og:title" content="Conseal — Privacy as design" />
     <meta property="og:description" content="Conseal seals your web app's data on the user's device and syncs it across their devices through a server that only ever sees ciphertext." />
     <meta property="og:url" content="https://conseal.dev/" />
     <meta property="og:type" content="website" />
@@ -31,6 +31,7 @@
     <link rel="stylesheet" href="assets/css/demo.css" />
     <script type="module" src="assets/js/home.js"></script>
     <script type="module" src="assets/js/demo.js"></script>
+    <script defer src="assets/js/product-pages.js"></script>
 </head>
 <body>
     <nav class="nav">
@@ -56,7 +57,7 @@
                     <h1 class="section-title section-title--hero">
                         <span class="hero-title">Privacy as design</span>
                     </h1>
-                    <p class="section-body">Zero-knowledge sync for your web app.<br />Data is sealed on the device with a key only the user holds.<br />The server stores ciphertext it can't open.</p>
+                    <p class="section-body">Zero-knowledge sync for your web app.<br />Data and files are sealed on the device with a key only the user holds.<br />The server receives and stores ciphertext it can't open.</p>
                 </div>
 
                 <div class="rl-row rl-gap-m rl-justify-center">
@@ -721,47 +722,8 @@
         </section>
     </main>
 
-    <footer>
-        <!-- The product sites' footer (product-footer in the portal): no .container, so the columns line up under
-             the header's logo, inside the same gutter -->
-        <div class="footer-columns">
-            <div class="rl-grid rl-grid-fit-m rl-gap-xl">
-                <div class="rl-column rl-gap-s">
-                    <a href="./" class="footer-logo">
-                        <img src="assets/images/conseal-mark.svg" alt="" class="footer-logo-mark" />
-                        <span class="footer-logo-word" translate="no">Conseal</span>
-                    </a>
-                    <p class="footer-tagline">Privacy as design</p>
-                </div>
-                <div class="rl-column rl-gap-s">
-                    <span class="footer-heading">Packages</span>
-                    <div class="rl-column rl-gap-m footer-links">
-                        <a href="docs/core/overview/">JavaScript</a>
-                        <a href="docs/dotnet/overview/">ASP.NET Core</a>
-                    </div>
-                </div>
-                <div class="rl-column rl-gap-s">
-                    <span class="footer-heading">Documentation</span>
-                    <div class="rl-column rl-gap-m footer-links">
-                        <a href="docs/start/introduction/">Introduction</a>
-                        <a href="docs/concepts/keys/">Concepts</a>
-                        <a href="docs/security/threat-model/">Threat model</a>
-                        <a href="docs/api/overview/">API</a>
-                    </div>
-                </div>
-                <div class="rl-column rl-gap-s">
-                    <span class="footer-heading">Company</span>
-                    <div class="rl-column rl-gap-m footer-links">
-                        <a href="license/">License</a>
-                        <a href="https://my.codesense.dev/terms" target="_blank" rel="noopener noreferrer">Terms of Service</a>
-                        <a href="https://my.codesense.dev/privacy" target="_blank" rel="noopener noreferrer">Privacy Policy</a>
-                    </div>
-                </div>
-            </div>
-        </div>
-        <div class="footer-baseline">
-            <p class="footer-copy">© 2026 Codesense LLC</p>
-        </div>
-    </footer>
+    <!-- The product sites' footer, drawn by product-pages.js from the portal's sites.ts, so its links follow the
+         stage. The deploy writes what it draws into the page (assemble-site.sh). -->
+    <product-footer product="conseal"></product-footer>
 </body>
 </html>

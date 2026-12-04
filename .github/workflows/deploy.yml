@@ -10,10 +10,10 @@ permissions:
   contents: read
 
 jobs:
-  # The home page is static, so the only thing built here is the docs. It is built once and the same
-  # files go to pre and then to prod: what was looked at on pre.conseal.dev is what ships. Nothing in
-  # the pages differs between the two stages, which only differ in a CNAME and a robots.txt beside them
-  # (.github/set-stage.sh). A pull request builds and checks the site to prove it can, for both stages;
+  # The home page is static, so what is built here is the docs, and the footer written into the pages
+  # (assemble-site.sh). It is built once and the same files go to pre and then to prod: what was looked
+  # at on pre.conseal.dev is what ships. The two stages differ only in the footer's links to the portal
+  # and codesense.dev, and in a CNAME and a robots.txt beside the pages (.github/set-stage.sh). A pull request builds and checks the site to prove it can, for both stages;
   # only main uploads it and deploys. This job is the check main's ruleset requires.
   build:
     name: Build the site

@@ -5,8 +5,14 @@
    Below 350px the page keeps its width and scrolls sideways, in place of squeezing the demo's tabs, its title bar and its
    fields further. The fixed header is as wide as the window and has room. */
 body > main,
-body > footer {
+body > product-footer {
     min-width: 350px;
+}
+
+/* The footer's element (product-pages.js) draws a <footer> into itself. A custom element is inline until it is told
+   otherwise, and the width above holds only on a block */
+body > product-footer {
+    display: block;
 }
 
 /* ── Highlights ──
