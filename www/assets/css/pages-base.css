@@ -262,12 +262,14 @@ code { font-family: var(--rl-font-mono); font-size: 0.875em; background: var(--b
 footer { background: var(--bg-chrome); border-top: 1px solid var(--border); }
 /* A step below the header's. The footer lockup sits above small print rather than
    leading the page, so matching the header made it the loudest thing down here. */
+/* The mark at favicon size, 16px, with the name small beside it, as a browser tab shows a site (user,
+   2026-12-04). */
 .footer-logo { display: inline-flex; align-items: center; gap: 0.42em; text-decoration: none; }
-.footer-logo-mark { height: 1.125rem; width: auto; display: block; flex: none; }
+.footer-logo-mark { height: 1rem; width: auto; display: block; flex: none; }
 .footer-logo-word {
     font-family: var(--wordmark-font);
     font-weight: 600;
-    font-size: 0.875rem;
+    font-size: 0.8125rem;
     line-height: 1;
     color: var(--text);
     white-space: nowrap;
@@ -288,7 +290,6 @@ footer { background: var(--bg-chrome); border-top: 1px solid var(--border); }
 /* A step up from the 0.8125rem the portal's single-line bar uses: these are a vertical list to be
    read, not a row of afterthoughts. */
 .footer-columns .footer-links a { font-size: 0.875rem; }
-.footer-tagline { font-size: 0.8125rem; color: var(--text-muted); line-height: 1.35; margin: 0; }
 /* Language name leads its row; the repo and package links sit under it, a step quieter. */
 .footer-sdk { font-size: 0.875rem; color: var(--text-muted); transition: color .15s; }
 .footer-sdk:hover { color: var(--brand-text); }
