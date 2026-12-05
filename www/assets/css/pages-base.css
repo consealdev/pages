@@ -308,10 +308,19 @@ footer { background: var(--bg-chrome); border-top: 1px solid var(--border); }
 /* A step up from the 0.8125rem the portal's single-line bar uses: these are a vertical list to be
    read, not a row of afterthoughts. */
 .footer-columns .footer-links a { font-size: 0.875rem; }
-/* Language name leads its row; the repo and package links sit under it, a step quieter. */
-.footer-sdk { font-size: 0.875rem; color: var(--text-muted); transition: color .15s; }
+/* A package row reads "Name / registry", as lpdf.io's (its styles.css): the name opens the repository, and the slash
+   and the registry link sit beside it a step quieter, at the name's size (user, 2026-12-05). */
+.footer-sdk { font-size: 0.875rem; color: var(--text-muted); transition: color .15s; white-space: nowrap; }
 .footer-sdk:hover { color: var(--brand-text); }
-.footer-columns .footer-sdk-links a { font-size: 0.8125rem; color: var(--text-subtle); }
+/* The registry link is the size of the name it follows, so each row is as tall as a Documentation link and the two
+   columns share a rhythm. */
+.footer-columns .footer-sdk-links { font-size: 0.875rem; }
+.footer-columns .footer-sdk-links a { font-size: 0.875rem; color: var(--text-subtle); }
+.footer-columns .footer-sdk-links a:hover { color: var(--brand-text); }
+.footer-sdk-sep { font-size: 0.875rem; color: var(--text-subtle); user-select: none; }
+/* A phone's footer columns are about 150px wide, and "Web components / npm" needs 162px with the row's 0.5rem gaps. So
+   the name never breaks, and below 600px the name, the slash and the registry sit closer. */
+@media (max-width: 37.5rem) { .footer-columns .rl-row:has(> .footer-sdk) { gap: 0.25rem; } }
 /* No rule above the copyright. The footer already has one — its own border-top — and a second
    inside a block that has no other dividers reads as two stacked footers rather than one. Space
    separates it instead, balanced against the 2rem the columns end on. */
