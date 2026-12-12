@@ -53,7 +53,7 @@ const aek = await circle.aek();
 | `unlock(passphrase)` | Unlocks the device with its passphrase |
 | `lock()` | Forgets the unlocked AEK. The device keeps its keys and unlocks again with its passphrase |
 | `aek()` | The AEK, for sealing the user's data. Throws `LockedError` until the device is unlocked |
-| `deriveKey(passphrase, purpose)` | A key for data that only the passphrase opens, [below](#a-key-only-the-passphrase-opens) |
+| `deriveKey(passphrase, purpose, extractable?)` | A key for data that only the passphrase opens, [below](#a-key-only-the-passphrase-opens) |
 | `recover(mnemonic, newPassphrase, options?)` | Recovers the circle on this device from the mnemonic, [below](#recovering) |
 | `startJoin(deviceMeta?)` | Starts joining an existing circle from this device. Returns a [`JoinSession`](#joining-a-device) |
 | `pendingJoins()` | The join requests waiting for this device, each with its `verificationCode` |
@@ -68,9 +68,11 @@ or recover instead.
 
 ## A key only the passphrase opens
 
-The AEK stays unlocked on a device so that it can sync, and a script that uses it can't read its bytes, so it can't make a
-key for data that should open only with the passphrase. `deriveKey` unwraps the AEK again with the passphrase, derives a
-non-extractable AES-GCM key from it with HKDF-SHA-256 under the `purpose` label, and keeps nothing:
+The AEK stays unlocked on a device so that it can sync, and a script that
+uses it can't read its bytes, so it can't make a key for data that should
+open only with the passphrase. `deriveKey` unwraps the AEK again with the
+passphrase, derives an AES-GCM key from it with HKDF-SHA-256 under the
+`purpose` label, non-extractable unless asked (below), and keeps nothing:
 
 ```ts
 const key = await circle.deriveKey(passphrase, 'secrets');
@@ -79,6 +81,24 @@ const key = await circle.deriveKey(passphrase, 'secrets');
 Every device of the circle derives the same key from the same passphrase, and a different `purpose` gives an unrelated
 key. Ask again when the user's unlock begins, and let go of the key when it ends. An empty `purpose` throws a
 `TypeError`.
+
+To open the same data with a passkey as well, seal the key under a key
+from the passkey's PRF output and keep the sealed copy on the device.
+Sealing needs the key's bytes, so ask for it with `extractable` set to
+`true`, seal its exported bytes, and use a non-extractable copy of it
+([`importAesKey`](/docs/core/aes/)):
+
+```ts
+import { importAesKey } from '@consealdev/conseal';
+
+const extractable = await circle.deriveKey(passphrase, 'secrets', true);
+const raw = await crypto.subtle.exportKey('raw', extractable);
+const key = await importAesKey(raw);   // the same key, for sealing the data
+```
+
+The passkey's output later opens the sealed bytes, and `importAesKey` gives
+the key again with no passphrase. Leave `extractable` off otherwise: a
+script that can use a non-extractable key still can't read its bytes.
 
 ## Joining a device
 
