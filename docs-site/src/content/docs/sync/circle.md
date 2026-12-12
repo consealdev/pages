@@ -89,6 +89,8 @@ Sealing needs the key's bytes, so ask for it with `extractable` set to
 ([`importAesKey`](/docs/core/aes/)):
 
 ```ts
+import { importAesKey } from '@consealdev/conseal';
+
 const extractable = await circle.deriveKey(passphrase, 'secrets', true);
 const raw = await crypto.subtle.exportKey('raw', extractable);
 const key = await importAesKey(raw);   // the same key, for sealing the data

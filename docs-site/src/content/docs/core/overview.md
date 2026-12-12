@@ -36,8 +36,11 @@ The terms are in the [glossary](/docs/concepts/glossary/).
 
 - **Binary in, binary out.** Functions take `ArrayBuffer` or `Uint8Array`, not strings or `File`. Convert at the edge,
   with `await file.arrayBuffer()` or `TextEncoder`.
-- **Keep keys non-extractable** unless they must be wrapped or transferred. Only the key given to `wrapKey` and the
-  keys in the circle ceremony need to be extractable.
+- **Keep keys non-extractable** unless they must be wrapped or transferred.
+  Only the key given to `wrapKey`, the keys in the circle ceremony, and a
+  key from `deriveKey` whose bytes are sealed under a passkey
+  ([the circle client](/docs/sync/circle/#a-key-only-the-passphrase-opens))
+  need to be extractable.
 - **Store each `iv`, `salt` and `ephemeralPublicKey` with its ciphertext.** None of them is secret, and all of them are
   needed to decrypt.
 - **A wrong passphrase or a tampered record throws.** SubtleCrypto raises an `OperationError`. Catch it at the screen
