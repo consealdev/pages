@@ -66,7 +66,7 @@ const aek = await circle.aek();
 | `approveJoin(join, passphrase, true)` | Approves a request, once the user has confirmed that the codes match |
 | `denyJoin(challengeId)` | Denies a request |
 | `devices()` | The circle's devices, each with `deviceId`, `name`, `platform` and `registeredAt` when the server has them, and `current` on this one |
-| `revokeDevice(deviceId)` | Revokes a device: it stops syncing. It keeps the AEK it already holds, so revoking isn't taking the key back |
+| `revokeDevice(deviceId)` | Revokes a device: it stops syncing. It keeps the AEK it already holds, so revoking isn't taking the key back. On the user's own Dropbox it goes on syncing until every sign-in it has there is cut ([security](/docs/cloud/dropbox/#security)) |
 
 `deviceMeta` is what a device calls itself in the device list: `{ name?, platform? }`. `unlock` throws
 `WrongPassphraseError` when the passphrase doesn't open the key, and `DeviceNotRegisteredError` when the device has to join
@@ -202,11 +202,16 @@ it with `CommitmentMismatchError`.
 const { deviceId } = await circle.recover(mnemonic, newPassphrase, { revokeOtherDevices: true });
 ```
 
-`recover` derives the AEK from the mnemonic and checks it against the account's commitment before anything is registered,
-so a mistyped phrase that still passes the BIP-39 checksum throws `CommitmentMismatchError` and replaces nothing. The
-device keeps its id when the server still knows it, and wraps the AEK under the new passphrase. `revokeOtherDevices`
-revokes every other device once this one is recovered, for when the others may be lost or compromised. It returns
-`{ deviceId, aekCommitment }`.
+`recover` derives the AEK from the mnemonic and checks it against the
+account's commitment before anything is registered, so a mistyped phrase
+that still passes the BIP-39 checksum throws `CommitmentMismatchError`
+and replaces nothing. The device keeps its id when the server still
+knows it, and wraps the AEK under the new passphrase.
+`revokeOtherDevices` revokes every other device once this one is
+recovered, for when the others may be lost or compromised. On the user's
+own Dropbox that takes them off the list only: cut every sign-in they
+have there as well ([security](/docs/cloud/dropbox/#security)). It
+returns `{ deviceId, aekCommitment }`.
 
 ## What the app has to do
 

@@ -102,5 +102,9 @@ comparison is the ceremony's defence against someone posting a request of their 
 
 ## `<conseal-devices>`
 
-Lists the circle's devices, marks this one, and lets the user remove any of the others. It is optional: no key material
-passes through it. Revoking a device stops it syncing, and it keeps the AEK it holds.
+Lists the circle's devices, marks this one, and lets the user remove any
+of the others. It is optional: no key material passes through it.
+Revoking a device stops it syncing, and it keeps the AEK it holds. On
+the user's own Dropbox, a revoked device goes on syncing until every
+sign-in it has there is cut: see
+[syncing through Dropbox](/docs/cloud/dropbox/#security).

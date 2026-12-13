@@ -53,10 +53,12 @@ bundle and defeat everything. Conseal doesn't manage transport: callers **must**
 
 **Concern:** that Conseal sends key material somewhere.
 
-**The defence:** Conseal is open source and auditable. Its core makes no network requests. Sync makes only the
-requests the app's transport sends, to the app's own backend, and carries no key the server could open. Key material
-goes only to `SubtleCrypto`, which enforces `extractable: false` on stored keys, so no JavaScript, Conseal's included,
-can read their bytes out of IndexedDB.
+**The defence:** Conseal is open source and auditable. Its core makes no
+network requests. Sync makes only the requests the app's transport sends,
+to the app's own backend or the user's own storage, and carries no key
+either could open. Key material goes only to `SubtleCrypto`, which
+enforces `extractable: false` on stored keys, so no JavaScript, Conseal's
+included, can read their bytes out of IndexedDB.
 
 ## 3.6 Algorithms
 

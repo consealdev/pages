@@ -45,6 +45,7 @@ export default defineConfig({
                 { label: 'Concepts', items: [{ autogenerate: { directory: 'concepts' } }] },
                 { label: 'JavaScript', items: [{ autogenerate: { directory: 'core' } }] },
                 { label: 'Sync', items: [{ autogenerate: { directory: 'sync' } }] },
+                { label: 'Cloud storage', items: [{ autogenerate: { directory: 'cloud' } }] },
                 { label: 'UI components', items: [{ autogenerate: { directory: 'ui' } }] },
                 { label: '.NET backend', items: [{ autogenerate: { directory: 'dotnet' } }] },
                 { label: 'API', items: [{ autogenerate: { directory: 'api' } }] },

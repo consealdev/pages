@@ -27,6 +27,8 @@ The app supplies the HTTP and the local storage:
 
 The fetch transports talk to a [backend](/docs/dotnet/overview/) that serves the routes of the [API](/docs/api/overview/),
 such as `ConsealDev.Conseal`. A backend with routes of its own needs [a transport written for them](/docs/sync/storage/).
+With no backend, [the Dropbox transports](/docs/cloud/dropbox/) keep the
+records and the circle on the user's own Dropbox.
 
 ## From nothing to a synced record
 
