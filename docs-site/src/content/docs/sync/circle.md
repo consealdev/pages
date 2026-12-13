@@ -22,6 +22,10 @@ const circle = new CircleClient({
 non-extractable `CryptoKey`, so a script on the page can use it but can't read its bytes. `MemoryCircleStore` keeps
 everything in memory, for tests and for processes that join, act and leave.
 
+An app that locks itself after a while without use passes
+`aekInMemory: true`, so the unlocked AEK never goes into the store,
+[below](#holding-the-aek-in-memory-only).
+
 ## The first device, and every visit after
 
 ```ts
@@ -51,9 +55,11 @@ const aek = await circle.aek();
 | `isRegistered()` | Asks the server whether it still knows this device: false when the device never registered or was revoked |
 | `deviceId()` | This device's id, once it has created, joined or recovered the circle |
 | `unlock(passphrase)` | Unlocks the device with its passphrase |
+| `unlockWithAek(aek)` | Unlocks the device with an AEK the app held, such as one a passkey opened, [below](#unlocking-with-a-passkey) |
+| `extractableAek(passphrase)` | The AEK as a key whose bytes can be read, to seal under another key. Keeps nothing |
 | `lock()` | Forgets the unlocked AEK. The device keeps its keys and unlocks again with its passphrase |
 | `aek()` | The AEK, for sealing the user's data. Throws `LockedError` until the device is unlocked |
-| `deriveKey(passphrase, purpose, extractable?)` | A key for data that only the passphrase opens, [below](#a-key-only-the-passphrase-opens) |
+| `deriveKey(purpose, options?)` | A key of the app's own, derived from the AEK, [below](#keys-of-the-apps-own) |
 | `recover(mnemonic, newPassphrase, options?)` | Recovers the circle on this device from the mnemonic, [below](#recovering) |
 | `startJoin(deviceMeta?)` | Starts joining an existing circle from this device. Returns a [`JoinSession`](#joining-a-device) |
 | `pendingJoins()` | The join requests waiting for this device, each with its `verificationCode` |
@@ -66,39 +72,83 @@ const aek = await circle.aek();
 `WrongPassphraseError` when the passphrase doesn't open the key, and `DeviceNotRegisteredError` when the device has to join
 or recover instead.
 
-## A key only the passphrase opens
+## Holding the AEK in memory only
 
-The AEK stays unlocked on a device so that it can sync, and a script that
-uses it can't read its bytes, so it can't make a key for data that should
-open only with the passphrase. `deriveKey` unwraps the AEK again with the
-passphrase, derives an AES-GCM key from it with HKDF-SHA-256 under the
-`purpose` label, non-extractable unless asked (below), and keeps nothing:
+By default the unlocked AEK sits in the store, so every visit finds the
+device unlocked until `lock()`. With `aekInMemory`, the client holds it in
+memory only. The store keeps the Secret Key and the wrapped AEK as always,
+and each new client starts locked, as after a reload or a closed app:
 
 ```ts
-const key = await circle.deriveKey(passphrase, 'secrets');
+const circle = new CircleClient({
+    transport: circleTransport,
+    store: new IndexedDbCircleStore('my-app'),
+    aekInMemory: true,
+});
+
+if (await circle.status() === 'locked') await circle.unlock(passphrase);
+// ... later, after a while without use:
+await circle.lock();
 ```
 
-Every device of the circle derives the same key from the same passphrase, and a different `purpose` gives an unrelated
-key. Ask again when the user's unlock begins, and let go of the key when it ends. An empty `purpose` throws a
-`TypeError`.
+`status()`, `aek()` and `lock()` work from memory. The app decides how long
+an unlock lasts and calls `lock()` when it ends. Setting up, joining and
+recovering unlock the device in memory too.
 
-To open the same data with a passkey as well, seal the key under a key
-from the passkey's PRF output and keep the sealed copy on the device.
-Sealing needs the key's bytes, so ask for it with `extractable` set to
-`true`, seal its exported bytes, and use a non-extractable copy of it
-([`importAesKey`](/docs/core/aes/)):
+## Keys of the app's own
+
+`deriveKey` derives an AES-GCM key from the AEK with HKDF-SHA-256 under the
+`purpose` label, for data the app seals apart from what it syncs. Every
+device of the circle derives the same key, and a different `purpose` gives
+an unrelated key. An empty `purpose` throws a `TypeError`.
+
+```ts
+const key = await circle.deriveKey('secrets');                   // a client with aekInMemory, while unlocked
+const same = await circle.deriveKey('secrets', { passphrase });  // any client, locked or not
+```
+
+| Option | What it does |
+|---|---|
+| `passphrase` | Opens the AEK with it for this key, and keeps nothing. A client that keeps the AEK in the store needs it: the AEK there can be used but its bytes can't be read, so it can't make the key |
+| `extractable` | Lets the key's bytes be read, to seal them under another key. Needs `passphrase`. Off by default |
+
+Without `passphrase`, the key comes from the AEK the client holds unlocked,
+which only a client with `aekInMemory` can derive from: it keeps the HKDF
+material beside the AEK, non-extractable, and lets go of both on `lock()`.
+Both ways give the same key, and only the passphrase gives one whose bytes
+can be read: without it, a script running in the page could take a key that
+still works after `lock()`. Without `passphrase`, a locked client throws
+`LockedError`, and `extractable`, or a client that keeps the AEK in the
+store, throws `TypeError`.
+
+## Unlocking with a passkey
+
+A passkey can unlock the device as the passphrase does. Where the browser
+has WebAuthn's PRF extension, seal the AEK's bytes under a key from the
+passkey's PRF output, keep the sealed copy on this device only, and unlock
+with the AEK it opens:
 
 ```ts
 import { importAesKey } from '@consealdev/conseal';
 
-const extractable = await circle.deriveKey(passphrase, 'secrets', true);
-const raw = await crypto.subtle.exportKey('raw', extractable);
-const key = await importAesKey(raw);   // the same key, for sealing the data
+// Turning the passkey on: the user types the passphrase once.
+const aek = await circle.extractableAek(passphrase);
+const raw = await crypto.subtle.exportKey('raw', aek);
+// ... seal raw under the passkey's key, and keep the sealed copy on this device
+
+// Each unlock after that: the passkey's key opens the sealed copy, here `opened`.
+await circle.unlockWithAek(await importAesKey(opened, true));
 ```
 
-The passkey's output later opens the sealed bytes, and `importAesKey` gives
-the key again with no passphrase. Leave `extractable` off otherwise: a
-script that can use a non-extractable key still can't read its bytes.
+`extractableAek` opens the AEK with the passphrase, keeps nothing and leaves
+the device locked or unlocked as it was. `unlockWithAek` takes the AEK as an
+extractable key, checks it against the commitment the device took with the
+circle's AEK, and keeps a non-extractable copy. A key that isn't extractable
+throws `TypeError`, another key throws `CommitmentMismatchError` and leaves
+the device as it was, and a device with no keys throws
+`DeviceNotRegisteredError`. Let go of the extractable keys once
+they are used: a script that can use a non-extractable key still can't read
+its bytes.
 
 ## Joining a device
 
