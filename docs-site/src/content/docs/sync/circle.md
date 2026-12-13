@@ -202,13 +202,16 @@ it with `CommitmentMismatchError`.
 const { deviceId } = await circle.recover(mnemonic, newPassphrase, { revokeOtherDevices: true });
 ```
 
-`recover` derives the AEK from the mnemonic and checks it against the account's commitment before anything is registered,
-so a mistyped phrase that still passes the BIP-39 checksum throws `CommitmentMismatchError` and replaces nothing. The
-device keeps its id when the server still knows it, and wraps the AEK under the new passphrase. `revokeOtherDevices`
-revokes every other device once this one is recovered, for when the others may be lost or compromised.
-On the user's own Dropbox that takes them off the list only: cut every
-sign-in they have there as well ([security](/docs/cloud/dropbox/#security)).
-It returns `{ deviceId, aekCommitment }`.
+`recover` derives the AEK from the mnemonic and checks it against the
+account's commitment before anything is registered, so a mistyped phrase
+that still passes the BIP-39 checksum throws `CommitmentMismatchError`
+and replaces nothing. The device keeps its id when the server still
+knows it, and wraps the AEK under the new passphrase.
+`revokeOtherDevices` revokes every other device once this one is
+recovered, for when the others may be lost or compromised. On the user's
+own Dropbox that takes them off the list only: cut every sign-in they
+have there as well ([security](/docs/cloud/dropbox/#security)). It
+returns `{ deviceId, aekCommitment }`.
 
 ## What the app has to do
 

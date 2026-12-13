@@ -1,6 +1,6 @@
 ---
 title: Syncing through Dropbox
-description: "@consealdev/conseal/cloud/dropbox syncs records and runs the circle as sealed files on the user's own Dropbox, signed in from the browser, with no server."
+description: "@consealdev/conseal/cloud/dropbox syncs records and runs the circle in the app's folder on the user's own Dropbox, signed in from the browser, with no server."
 sidebar:
     label: Dropbox
     order: 0
@@ -194,10 +194,11 @@ and anyone with the user's Dropbox login can break them, though not open
 anything.
 
 Revoking a device deletes its file in `circle/devices/` and nothing
-more: the device keeps its Dropbox sign-in, and opens new records with
-the AEK it holds. It is locked at rest only when the app keeps the AEK
-in memory (`aekInMemory`) or has called `lock()`. Tell the user how to
-end every Dropbox sign-in the device has, in Dropbox's settings:
+more: the device keeps every sign-in it has on Dropbox, and opens new
+records with the AEK it holds. It is locked at rest only when the app
+keeps the AEK in memory (`aekInMemory`) or has called `lock()`. Tell the
+user how to end every Dropbox sign-in the device has, in Dropbox's
+settings:
 
 1. Change the password first, if whoever holds the device may know it,
    so they can't sign in again during the steps below. A password change
