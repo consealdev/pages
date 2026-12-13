@@ -8,10 +8,11 @@ sidebar:
 
 `@consealdev/conseal/cloud/dropbox` puts the user's records and their
 circle on the user's own Dropbox, with no server. The browser signs in to
-Dropbox with no app secret, and the two transports read and write sealed
-files in the app's folder there. `SyncEngine` and `CircleClient` take
-them in place of the [fetch transports](/docs/sync/backend/), and
-everything else about [sync](/docs/sync/overview/) stays as it is.
+Dropbox with no app secret, and the two transports read and write the
+sealed records and the circle's files in the app's folder there.
+`SyncEngine` and `CircleClient` take them in place of the
+[fetch transports](/docs/sync/backend/), and everything else about
+[sync](/docs/sync/overview/) stays as it is.
 
 An app that doesn't import this entry point loads none of its code.
 
@@ -68,6 +69,19 @@ app in Dropbox.
 | `no_code` | The return carries no authorization code |
 | `exchange_failed` | Dropbox didn't exchange the code for tokens |
 
+### Refreshing the tokens
+
+`refreshDropboxTokens(appKey, tokens)` gets a new access token with the
+refresh token, and returns the tokens to keep in place of the old ones.
+`dropboxTokenSource` calls it for the app; call it directly when the app
+handles its tokens itself.
+
+| Answer | Throws |
+|---|---|
+| Dropbox no longer takes the refresh token: the user disconnected the app | `SyncTransportError` with status 401 and code `invalid_grant`. Sign in again |
+| Any other answer that isn't a success | `SyncTransportError`, with Dropbox's status |
+| A success with no access token in it | `SyncProtocolError` |
+
 ## The transports
 
 Both transports take the same two options: `accessToken`, a function that
@@ -95,6 +109,12 @@ const sync = new SyncEngine<Notes>({ collections, transport: syncTransport, stor
 | `folder` | Where the app's data goes in its space: `''` for the root, which an App folder app sees as `Apps/<app name>`, or a path such as `/conseal`. Give both transports the same one |
 | `collections` | `DropboxSyncTransport` only. The registry the app gives `SyncEngine` |
 | `fetch` | The `fetch` to call Dropbox with. The global one by default |
+
+The constructors throw `TypeError` for a `folder` that isn't `''` or a
+path such as `/conseal`. `DropboxSyncTransport` throws `SyncConfigError`
+for two collection ids that differ only in case, since Dropbox's paths
+don't tell them apart. The sign-in helpers, `dropboxTokenSource` and
+`revokeDropboxToken` take a `fetch` in their options too.
 
 `dropboxTokenSource` takes the app key, `load`, which returns the tokens
 the app keeps or `undefined`, and `save`, which keeps the tokens a
@@ -133,14 +153,19 @@ a change, and `false` after 90 seconds with none. Sync once before the
 first call, then loop while the app is open:
 
 ```ts
-const watching = new AbortController();
+const watching = new AbortController();   // abort it when the app closes
 await sync.sync();
-while (!watching.signal.aborted) {
-    if (await syncTransport.waitForChange(watching.signal)) await sync.sync();
+try {
+    for (;;) {
+        if (await syncTransport.waitForChange(watching.signal)) await sync.sync();
+    }
+} catch (error) {
+    if (!watching.signal.aborted) throw error;
 }
 ```
 
-Abort the signal to stop: the wait throws its reason.
+Aborting the signal ends the wait, which throws the signal's reason. A
+network failure, or a sign-in to redo, ends the loop by throwing too.
 
 ## What an answer throws
 
@@ -166,12 +191,21 @@ apps in the user's Dropbox settings ends every device's sign-in at once.
 
 There is no server to keep the circle's rules, so each device keeps them,
 and anyone with the user's Dropbox login can break them, though not open
-anything. Revoking a device deletes its file in `circle/devices/` and
-nothing more: the device keeps its Dropbox sign-in, and opens new records
-with the AEK it holds once it is unlocked. Tell the user how to end its
-sign-in: changing the Dropbox password alone doesn't, and removing the
-app from the connected apps in Dropbox does, for every device, after
-which the devices kept sign in again.
+anything.
+
+Revoking a device deletes its file in `circle/devices/` and nothing
+more: the device keeps its Dropbox sign-in, and opens new records with
+the AEK it holds. It is locked at rest only when the app keeps the AEK
+in memory (`aekInMemory`) or has called `lock()`. Tell the user how to
+end its sign-in, in Dropbox's settings:
+
+1. End the revoked device's sessions on dropbox.com. Its browser keeps
+   one from the sign-in, and could sign the app in again with it.
+2. Change the password, if whoever holds the device may know it. A
+   password change alone doesn't end the app's tokens.
+3. Disconnect the app under the connected apps, which ends all of its
+   tokens, on every device.
+4. Sign the app in again on the devices kept.
 
 The [threat model's page on the user's own storage](/docs/security/own-storage/)
 says what the login alone can and can't do, what a revoked device keeps,
