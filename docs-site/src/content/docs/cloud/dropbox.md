@@ -197,15 +197,21 @@ Revoking a device deletes its file in `circle/devices/` and nothing
 more: the device keeps its Dropbox sign-in, and opens new records with
 the AEK it holds. It is locked at rest only when the app keeps the AEK
 in memory (`aekInMemory`) or has called `lock()`. Tell the user how to
-end its sign-in, in Dropbox's settings:
+end every Dropbox sign-in the device has, in Dropbox's settings:
 
-1. End the revoked device's sessions on dropbox.com. Its browser keeps
-   one from the sign-in, and could sign the app in again with it.
-2. Change the password, if whoever holds the device may know it. A
-   password change alone doesn't end the app's tokens.
-3. Disconnect the app under the connected apps, which ends all of its
+1. Change the password first, if whoever holds the device may know it,
+   so they can't sign in again during the steps below. A password change
+   alone doesn't end the app's tokens.
+2. Unlink the device from the devices Dropbox lists. Dropbox's desktop
+   app syncs the whole Dropbox to the device's disk, the app's folder
+   included, with no token of the app's. On paid plans, Dropbox can also
+   delete its files from a computer the next time it comes online.
+3. End the device's sessions on dropbox.com. Its browser keeps one from
+   the sign-in, and could sign the app in again with it.
+4. Disconnect the app under the connected apps, which ends all of its
    tokens, on every device.
-4. Sign the app in again on the devices kept.
+
+Then sign the app in again on the devices kept.
 
 The [threat model's page on the user's own storage](/docs/security/own-storage/)
 says what the login alone can and can't do, what a revoked device keeps,

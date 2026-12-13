@@ -102,17 +102,26 @@ alone, or has called `lock()` ([§4.5](/docs/security/circle/#45-what-it-relies-
 the passphrase, or a device taken while unlocked. Otherwise the AEK sits
 in the device's store, and whoever holds the device opens what it pulls.
 
-What cuts it off is its Dropbox sign-in. On the device itself,
-`revokeDropboxToken` ends its token. From elsewhere, a password change
-alone doesn't end the app's tokens. In Dropbox's settings, the user:
+What cuts it off is every Dropbox sign-in the device has. On the device
+itself, `revokeDropboxToken` ends the app's token. From elsewhere, a
+password change alone doesn't end the app's tokens. In Dropbox's
+settings, the user:
 
-1. ends the revoked device's sessions on dropbox.com, which its browser
-   keeps from the sign-in, and could otherwise use to sign the app in
-   again without a password
-2. changes the password, if whoever holds the device may know it
-3. disconnects the app under the connected apps, which ends all of its
+1. changes the password first, if whoever holds the device may know it,
+   so they can't sign in again while the steps below run
+2. unlinks the device from the devices Dropbox lists, which signs out
+   Dropbox's own app there. Dropbox's desktop app syncs the whole
+   Dropbox to the device's disk, the app's folder included, with no
+   token of the app's, and opens dropbox.com signed in. On paid plans,
+   Dropbox can also delete its files from a computer the next time it
+   comes online
+3. ends the device's sessions on dropbox.com, which its browser keeps
+   from the sign-in, and could otherwise use to sign the app in again
+   without a password
+4. disconnects the app under the connected apps, which ends all of its
    tokens, on every device
-4. signs the app in again on the devices kept
+
+Then the app is signed in again on the devices kept.
 
 The revoked device still holds the AEK and what it pulled before. Making
 it unable to read new records needs AEK rotation, which this version
