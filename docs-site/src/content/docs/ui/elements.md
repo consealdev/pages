@@ -9,7 +9,7 @@ sidebar:
 |---|---|---|
 | `<conseal-setup>` | Creating the circle: a new passphrase, confirmed and rated | `setup-done`, with `{ mnemonic, deviceId, aekCommitment }` |
 | `<conseal-phrase>` | The recovery phrase, until the user confirms they wrote it down; then it forgets the phrase | `phrase-confirmed` |
-| `<conseal-unlock>` | The passphrase. A device the circle doesn't know gets the choice to join or recover; recovery removes the other devices | `unlock-done`, with `{ recovered }`; `needs-join` |
+| `<conseal-unlock>` | The passphrase. A device the circle doesn't know gets the choice to join or recover; recovery removes the other devices | `unlock-done`, with `{ recovered }`; `needs-join`; `needs-passphrase` |
 | `<conseal-join>` | A new device's request and its verification code, then the passphrase once approved | `join-done`, with `{ deviceId }` |
 | `<conseal-approve-join>` | A waiting request and its code. Approve works only once the user confirms the codes match | `approve-done`, with `{ deviceId }`; `deny-done` |
 | `<conseal-devices>` | The circle's devices, and removing any but this one. Optional: no key material passes through it | `device-revoked`, with `{ deviceId }` |
@@ -29,6 +29,7 @@ The others belong to some elements:
 |---|---|---|
 | `min-passphrase-length` | `<conseal-setup>`, `<conseal-unlock>` | The shortest passphrase the user may choose, `12` by default. `<conseal-unlock>` uses it for the new passphrase of a recovery |
 | `deviceMeta` | `<conseal-setup>`, `<conseal-unlock>`, `<conseal-join>` | What the device calls itself in the device list: `{ name?, platform? }`. A property, never an attribute. `<conseal-unlock>` uses it after a recovery |
+| `recovery` | `<conseal-unlock>` | Opens on the recovery form for a device in the circle, for an app that asks for the passphrase on its own screen. Going back from it fires `needs-passphrase`. Off by default |
 | `poll-interval` | `<conseal-join>` | How often to ask whether the request was approved, in milliseconds, `3000` by default |
 | `mnemonic` | `<conseal-phrase>` | The recovery phrase to show. A property, never an attribute, so the phrase stays out of the page's markup |
 
@@ -44,6 +45,7 @@ The events are DOM events that bubble and cross the shadow root, so the app list
 | `phrase-confirmed` | None |
 | `unlock-done` | `UnlockDoneDetail`: `{ recovered: false }` after an unlock with the passphrase, `{ recovered: true, deviceId, aekCommitment }` after a recovery |
 | `needs-join` | None |
+| `needs-passphrase` | None |
 | `join-done` | `JoinDoneDetail`: `{ deviceId }` |
 | `approve-done` | `ApproveDoneDetail`: `{ deviceId }`, the device that can now finish joining |
 | `deny-done` | None |
@@ -77,6 +79,12 @@ Unlocks this device with its passphrase. A device that holds no keys, or one the
 ways in: joining from another device, which fires `needs-join` for the app to show `<conseal-join>`, or recovering from the
 recovery phrase, here. A recovery removes the circle's other devices, since they may be lost. When the server can't be
 reached, the element asks for the passphrase and reports the problem there.
+
+An app that asks for the passphrase on a screen of its own, such as one
+that also offers a passkey, sets `recovery` for its "Forgot your
+passphrase?": the element opens on the recovery form, and going back from
+it fires `needs-passphrase` for the app to show its own screen again. A
+device the circle doesn't know still gets the choice to join or recover.
 
 ## `<conseal-join>`
 
