@@ -203,9 +203,10 @@ end every Dropbox sign-in the device has, in Dropbox's settings:
    so they can't sign in again during the steps below. A password change
    alone doesn't end the app's tokens.
 2. Unlink the device from the devices Dropbox lists. Dropbox's desktop
-   app syncs the whole Dropbox to the device's disk, the app's folder
-   included, with no token of the app's. On paid plans, Dropbox can also
-   delete its files from a computer the next time it comes online.
+   app reaches the whole Dropbox, the app's folder included, with no
+   token of the app's, and syncs it to the device's disk. On paid plans,
+   Dropbox can also delete its files from a computer the next time it
+   comes online.
 3. End the device's sessions on dropbox.com. Its browser keeps one from
    the sign-in, and could sign the app in again with it.
 4. Disconnect the app under the connected apps, which ends all of its

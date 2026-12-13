@@ -129,5 +129,5 @@ The circle routes are [`spec/circle.yaml`](https://github.com/consealdev/conseal
   held, and can open everything sealed under it. Making a revoked device
   unable to read new data needs AEK rotation, which this version doesn't
   define. On the user's own storage it doesn't even stop syncing until
-  its sign-in there is cut ([§10.4](/docs/security/own-storage/#104-a-revoked-device)).
+  every sign-in it has there is cut ([§10.4](/docs/security/own-storage/#104-a-revoked-device)).
 - **Guarantee availability.** The server can refuse, deny or expire any join, and withhold the device list.

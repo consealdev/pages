@@ -20,7 +20,7 @@ These are deliberately outside Conseal:
   back the AEK it held, or the identity in the keyring. That needs AEK
   rotation, and a new identity, which this version doesn't define. On the
   user's own storage, revoking doesn't stop the device syncing either:
-  cutting its sign-in there does ([§10.4](/docs/security/own-storage/#104-a-revoked-device)).
+  cutting every sign-in it has there does ([§10.4](/docs/security/own-storage/#104-a-revoked-device)).
 - **Post-quantum cryptography.** None of the algorithms are yet mandated for browsers; Conseal will revisit when
   `SubtleCrypto` adds them.
 - **Obfuscation.** Conseal doesn't hide that data is encrypted.
