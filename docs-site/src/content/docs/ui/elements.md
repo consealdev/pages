@@ -78,7 +78,7 @@ html`
 Unlocks this device with its passphrase. A device that holds no keys, or one the server no longer knows, is offered the two
 ways in: joining from another device, which fires `needs-join` for the app to show `<conseal-join>`, or recovering from the
 recovery phrase, here. A recovery removes the circle's other devices, since they may be lost. When the server can't be
-reached, the element asks for the passphrase and reports the problem there.
+reached, the element asks for the passphrase, or with `recovery` for the recovery phrase, and reports the problem there.
 
 An app that asks for the passphrase on a screen of its own, such as one
 that also offers a passkey, sets `recovery` for its "Forgot your
