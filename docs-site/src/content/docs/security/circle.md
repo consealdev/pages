@@ -114,11 +114,12 @@ The circle routes are [`spec/circle.yaml`](https://github.com/consealdev/conseal
 - **Keys at rest.** The device keeps its Secret Key and its wrapped AEK in its `CircleStore`, IndexedDB by default.
   While it is unlocked, it holds the AEK as a non-extractable `CryptoKey`: in the store, or, with `aekInMemory`, in
   the client's memory only, beside the non-extractable HKDF material that `deriveKey` derives from. A memory-only
-  client loses both on a reload, a closed page or `lock()`, so nothing left on the device opens the AEK without the
-  passphrase, and the app decides how long an unlock lasts. `unlockWithAek` takes an AEK the app kept sealed
-  elsewhere, such as under a passkey's PRF output, and checks it against the device's commitment before holding it;
-  that sealed copy is the app's to guard. A script running in the page can use the AEK and read the Secret Key
-  ([§11.1](/docs/security/limits/#111-cross-site-scripting-xss)).
+  client loses both on a reload, a closed page or `lock()`, so nothing the client keeps opens the AEK without the
+  passphrase, and the app decides how long an unlock lasts. Without the passphrase, `deriveKey` gives only keys whose
+  bytes can't be read. `unlockWithAek` takes an AEK the app sealed itself, such as under a passkey's PRF output, and
+  checks it against the device's commitment before holding it. That sealed copy sits on the device, outside the
+  store, and opens with whatever sealed it, without the passphrase: it is the app's to guard. A script running in the
+  page can use the AEK and read the Secret Key ([§11.1](/docs/security/limits/#111-cross-site-scripting-xss)).
 - **The sign-in.** Setup and recovery register a device on the strength of the user's sign-in alone. Such a device
   gains no access, but the device list is only as trustworthy as the sign-in.
 

@@ -53,7 +53,7 @@ may stay in memory where a memory-scanning attacker finds it.
 
 **What Conseal does:** the AEK and wrapped keys stay native `CryptoKey` objects wherever possible. Raw bytes exist only
 briefly: during wrapping and unwrapping, while an unlock makes the non-extractable copy it keeps, and in an app that
-asks for `extractableAek` to seal them.
+asks for `extractableAek` to seal them or opens its sealed copy for `unlockWithAek`.
 
 **What it can't do:** JavaScript has no manual memory management. Strings and `Uint8Array`s can't be zeroed; the
 garbage collector decides when memory is freed.

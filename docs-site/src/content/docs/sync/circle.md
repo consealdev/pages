@@ -22,8 +22,9 @@ const circle = new CircleClient({
 non-extractable `CryptoKey`, so a script on the page can use it but can't read its bytes. `MemoryCircleStore` keeps
 everything in memory, for tests and for processes that join, act and leave.
 
-An app that locks itself after a while without use passes `aekInMemory: true`, so the unlocked AEK never goes into
-the store, [below](#holding-the-aek-in-memory-only).
+An app that locks itself after a while without use passes
+`aekInMemory: true`, so the unlocked AEK never goes into the store,
+[below](#holding-the-aek-in-memory-only).
 
 ## The first device, and every visit after
 
@@ -108,14 +109,17 @@ const same = await circle.deriveKey('secrets', { passphrase });  // any client, 
 
 | Option | What it does |
 |---|---|
-| `passphrase` | Opens the AEK with it for this key, and keeps nothing. The key is then one that only the passphrase gives: the AEK in the store can be used but its bytes can't be read, so it can't make the key |
-| `extractable` | Lets the key's bytes be read, to seal them under another key. Off by default |
+| `passphrase` | Opens the AEK with it for this key, and keeps nothing. A client that keeps the AEK in the store needs it: the AEK there can be used but its bytes can't be read, so it can't make the key |
+| `extractable` | Lets the key's bytes be read, to seal them under another key. Needs `passphrase`. Off by default |
 
 Without `passphrase`, the key comes from the AEK the client holds unlocked,
 which only a client with `aekInMemory` can derive from: it keeps the HKDF
 material beside the AEK, non-extractable, and lets go of both on `lock()`.
-Both ways give the same key. Without `passphrase`, a locked client throws
-`LockedError`, and one that keeps the AEK in the store throws `TypeError`.
+Both ways give the same key, and only the passphrase gives one whose bytes
+can be read: without it, a script running in the page could take a key that
+still works after `lock()`. Without `passphrase`, a locked client throws
+`LockedError`, and `extractable`, or a client that keeps the AEK in the
+store, throws `TypeError`.
 
 ## Unlocking with a passkey
 
@@ -139,9 +143,10 @@ await circle.unlockWithAek(await importAesKey(opened, true));
 `extractableAek` opens the AEK with the passphrase, keeps nothing and leaves
 the device locked or unlocked as it was. `unlockWithAek` takes the AEK as an
 extractable key, checks it against the commitment the device took with the
-circle's AEK, and keeps a non-extractable copy. Another key throws
-`CommitmentMismatchError` and leaves the device locked, and a device with no
-keys throws `DeviceNotRegisteredError`. Let go of the extractable keys once
+circle's AEK, and keeps a non-extractable copy. A key that isn't extractable
+throws `TypeError`, another key throws `CommitmentMismatchError` and leaves
+the device as it was, and a device with no keys throws
+`DeviceNotRegisteredError`. Let go of the extractable keys once
 they are used: a script that can use a non-extractable key still can't read
 its bytes.
 
