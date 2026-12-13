@@ -12,13 +12,15 @@ import { CardGrid, LinkCard } from '@astrojs/starlight/components';
 Conseal is end-to-end encryption for web apps. Data is sealed on the user's device before it leaves it, and the server
 stores and orders ciphertext it can't open.
 
-The crypto core, sync, the ceremony screens, the .NET backend and the threat model are written out page by page.
+The crypto core, sync, the user's own cloud storage, the ceremony screens,
+the .NET backend and the threat model are written out page by page.
 
 <CardGrid>
     <LinkCard title="Introduction" description="What Conseal does, and what it leaves to your app." href="/docs/start/introduction/" />
     <LinkCard title="Concepts" description="The keys, the circle that shares them between devices, channels, and a glossary." href="/docs/concepts/keys/" />
     <LinkCard title="JavaScript" description="The crypto core: every call with its signature and an example." href="/docs/core/overview/" />
     <LinkCard title="Sync" description="Encrypted records across a user's devices." href="/docs/sync/overview/" />
+    <LinkCard title="Cloud storage" description="Sync and the circle on the user's own Dropbox, with no server." href="/docs/cloud/dropbox/" />
     <LinkCard title="UI components" description="The circle ceremony's screens, as Lit components." href="/docs/ui/overview/" />
     <LinkCard title=".NET backend" description="The ASP.NET Core backend for the sync and circle routes." href="/docs/dotnet/overview/" />
     <LinkCard title="API" description="The OpenAPI contract between the client and any backend." href="/docs/api/overview/" />

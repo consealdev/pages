@@ -14,7 +14,7 @@ It comes in two packages:
 
 | Package | For | Holds |
 |---|---|---|
-| `@consealdev/conseal` | The browser | The [crypto core](/docs/core/overview/), [sync](/docs/sync/overview/) and the [ceremony screens](/docs/ui/overview/) |
+| `@consealdev/conseal` | The browser | The [crypto core](/docs/core/overview/), [sync](/docs/sync/overview/), the [ceremony screens](/docs/ui/overview/) and [sync through the user's own Dropbox](/docs/cloud/dropbox/) |
 | `ConsealDev.Conseal` | ASP.NET Core | The [backend](/docs/dotnet/overview/) for the sync and circle routes |
 
 The crypto core makes no network calls: your app owns the transport and the storage of every payload. The
