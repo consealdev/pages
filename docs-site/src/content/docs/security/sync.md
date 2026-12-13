@@ -113,5 +113,5 @@ proven gone.
 
 - **Detect withheld or forked history** ([§6.3](/docs/security/sync/#63-what-a-dishonest-server-can-still-do)).
 - **Hide activity.** Pushes happen when the app calls `sync`, a batch shows which records changed together, and record
-  sizes aren't padded ([§10](/docs/security/server-knowledge/)).
+  sizes aren't padded ([§11](/docs/security/server-knowledge/)).
 - **Rotate keys.** A revoked device keeps the AEK it held, and every record sealed under it.
