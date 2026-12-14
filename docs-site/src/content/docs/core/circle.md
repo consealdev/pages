@@ -69,8 +69,11 @@ interface SealedAEK {
 }
 ```
 
-`createdAt` is set by the joining device, so it can be forged: `authorizeJoin` doesn't read it. A request carries no
-name: whoever relays it could write any name there, so the new device names itself once it holds the AEK.
+`createdAt` is set by the joining device, so it can be forged:
+`authorizeJoin` doesn't read it. A request carries no name: whoever relays
+it could write any name there, so the new device names itself once it holds
+the AEK. `CircleClient` seals that name with the save that finishes the join
+([its `deviceMeta`](/docs/sync/circle/#methods)).
 
 ## Example
 

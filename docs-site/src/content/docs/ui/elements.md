@@ -95,19 +95,22 @@ now" button. A request that expires, is denied or fails ends with a button to st
 
 ## `<conseal-approve-join>`
 
-Approves or denies a new device's join request, on a device that is in the circle. It shows the first waiting request and
-how many are waiting: when it asked and the request's verification code. A request carries no name, since whoever relays
-it could write any name there: the new device names itself once it has joined. The Approve
-button works only once the user ticks that the code matches the one on the new device and enters their passphrase. That
-comparison is the ceremony's defence against someone posting a request of their own.
+Approves or denies a new device's join request, on a device that is in the
+circle. It shows the first waiting request and how many are waiting: when it
+asked and the request's verification code. A request carries no name, since
+whoever relays it could write any name there: the new device names itself
+once it has joined. The Approve button works only once the user ticks that
+the code matches the one on the new device and enters their passphrase. That
+comparison is the ceremony's defence against someone posting a request of
+their own.
 
 ## `<conseal-devices>`
 
 Lists the circle's devices, marks this one, and lets the user remove any
 of the others. It is optional: no key material passes through it. The
 names are sealed under the AEK, so on a locked device it asks the user
-to unlock first.
-Revoking a device stops it syncing, and it keeps the AEK it holds. On
-the user's own Dropbox, a revoked device goes on syncing until every
+to unlock first: call `reload()` once the device is unlocked to show the
+list. Revoking a device stops it syncing, and it keeps the AEK it holds.
+On the user's own Dropbox, a revoked device goes on syncing until every
 sign-in it has there is cut: see
 [syncing through Dropbox](/docs/cloud/dropbox/#security).

@@ -68,12 +68,15 @@ const aek = await circle.aek();
 | `devices()` | The circle's devices, each with `deviceId`, `name`, `platform` and `registeredAt` when they are known, and `current` on this one. Throws `LockedError` until the device is unlocked |
 | `revokeDevice(deviceId)` | Revokes a device: it stops syncing. It keeps the AEK it already holds, so revoking isn't taking the key back. On the user's own Dropbox it goes on syncing until every sign-in it has there is cut ([security](/docs/cloud/dropbox/#security)) |
 
-`deviceMeta` is what a device calls itself in the device list: `{ name?, platform? }`, a name of at most 256 characters
-and a platform of at most 64. The client seals it under the AEK before it is sent, so neither a server nor a Dropbox
-folder holds it in plain text, and opens it in `devices()`. A device whose sealed value doesn't open, such as one added
-without the AEK, lists with no name. `unlock` throws
-`WrongPassphraseError` when the passphrase doesn't open the key, and `DeviceNotRegisteredError` when the device has to join
-or recover instead.
+`deviceMeta` is what a device calls itself in the device list:
+`{ name?, platform? }`, a name of at most 256 characters and a platform of
+at most 64. `setup`, `recover` and `startJoin` throw `TypeError` past those
+limits, before anything is sent. The client seals it under the AEK before it
+is sent, so neither a server nor a Dropbox folder holds it in plain text,
+and opens it in `devices()`. A device whose sealed value doesn't open, such
+as one added without the AEK, lists with no name. `unlock` throws
+`WrongPassphraseError` when the passphrase doesn't open the key, and
+`DeviceNotRegisteredError` when the device has to join or recover instead.
 
 ## Holding the AEK in memory only
 
