@@ -161,8 +161,9 @@ writes made at once.
 
 `DropboxSyncTransport.waitForChange` waits for any device to change the
 app's records, using Dropbox's long poll. It returns `true` once there is
-a change, and `false` after 90 seconds with none. Sync once before the
-first call, then loop while the app is open:
+a change, and `false` after 90 seconds with none, or up to 90 more, as
+Dropbox adds. Sync once before the first call, then loop while the app is
+open:
 
 ```ts
 const watching = new AbortController();   // abort it when the app closes
@@ -177,7 +178,9 @@ try {
 ```
 
 Aborting the signal ends the wait, which throws the signal's reason. A
-network failure, or a sign-in to redo, ends the loop by throwing too.
+network failure, a wait Dropbox doesn't answer within 4 minutes, or a
+sign-in to redo, ends the loop by throwing too: catch the first two, and
+wait a little before the next call.
 
 ## What an answer throws
 
@@ -191,9 +194,11 @@ network failure, or a sign-in to redo, ends the loop by throwing too.
 
 Every call has a time limit, since a request over a connection that died
 gets no answer at all: Dropbox has 60 seconds to answer, plus a second
-for each 10 kB the call moves, an upload's bytes or a download's. The
-long poll keeps its own 90 seconds. A sync ends at the first call that
-runs out of time ([what a sync reports](/docs/sync/records/)).
+for each 10 kB the call moves, an upload's bytes or a download's. A long
+poll also gets the time Dropbox may hold it, 90 seconds and up to 90
+more, so `waitForChange` gives up after 4 minutes. A sync ends at the
+first call that runs out of time
+([what a sync reports](/docs/sync/records/)).
 
 The circle transport refuses what the circle's rules refuse with the
 contract's codes, such as `circle_exists`, `join_expired` and
@@ -203,8 +208,10 @@ contract's codes, such as `circle_exists`, `join_expired` and
 
 `revokeDropboxToken(accessToken)` ends the device's sign-in at Dropbox:
 its access token, and its refresh token with it, stop working. Forget the
-tokens on the device either way. Removing the app from the connected
-apps in the user's Dropbox settings ends every device's sign-in at once.
+tokens on the device either way. When Dropbox doesn't answer within a
+minute, it throws a `DOMException` named `TimeoutError`. Removing the app
+from the connected apps in the user's Dropbox settings ends every
+device's sign-in at once.
 
 ## Security
 
