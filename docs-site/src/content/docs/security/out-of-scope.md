@@ -16,11 +16,12 @@ These are deliberately outside Conseal:
 - **Authentication.** Use a sign-in of your own: passwords, WebAuthn, OAuth. Sync takes the host app's.
 - **Access control.** Decide who may call your API before data reaches conseal.
 - **Availability.** A server can refuse service at any point: denial of service, withheld records, refused joins.
-- **Revoked devices.** Revoking stops a device syncing but doesn't take
-  back the AEK it held, or the identity in the keyring. That needs AEK
-  rotation, and a new identity, which this version doesn't define. On the
-  user's own storage, revoking doesn't stop the device syncing either:
-  cutting every sign-in it has there does ([§10.4](/docs/security/own-storage/#104-a-revoked-device)).
+- **Revoked devices.** Revoking stops a device that follows the contract
+  syncing ([§4.4](/docs/security/circle/#44-what-the-server-holds-and-refuses)) but doesn't take back the AEK it held, or the identity in
+  the keyring. That needs AEK rotation, and a new identity, which this
+  version doesn't define. On the user's own storage, revoking doesn't stop
+  the device syncing either: cutting every sign-in it has there does
+  ([§10.4](/docs/security/own-storage/#104-a-revoked-device)).
 - **Post-quantum cryptography.** None of the algorithms are yet mandated for browsers; Conseal will revisit when
   `SubtleCrypto` adds them.
 - **Obfuscation.** Conseal doesn't hide that data is encrypted.

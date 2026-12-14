@@ -110,7 +110,10 @@ Lists the circle's devices, marks this one, and lets the user remove any
 of the others. It is optional: no key material passes through it. The
 names are sealed under the AEK, so on a locked device it asks the user
 to unlock first: call `reload()` once the device is unlocked to show the
-list. Revoking a device stops it syncing, and it keeps the AEK it holds.
+list. Revoking a device stops it syncing when it follows the contract,
+and it keeps the AEK it holds. Someone holding the device can edit its
+requests to go on until its sign-in ends: see
+[the circle's security](/docs/security/circle/#44-what-the-server-holds-and-refuses).
 On the user's own Dropbox, a revoked device goes on syncing until every
 sign-in it has there is cut: see
 [syncing through Dropbox](/docs/cloud/dropbox/#security).

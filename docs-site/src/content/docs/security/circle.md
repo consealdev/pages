@@ -96,7 +96,9 @@ The circle routes are [`spec/circle.yaml`](https://github.com/consealdev/conseal
   the name away, and bound to its own id. The join request carries
   neither, so the approving device shows the code and when the request
   came in. Each request's user agent still tells it what kind of device
-  sent it ([§11](/docs/security/server-knowledge/)).
+  sent it ([§11](/docs/security/server-knowledge/)). Each sync request, and each request to a circle route
+  only a member calls, names its device, so it also sees which device
+  makes each one.
 - **A substituted commitment.** The commitment is written once. A server that changes it, or lies about it from the
   start, can make every join fail. It can't make a device take a key of its own that way: the codes cover the
   commitment, so a lie shows as codes that differ, and the passphrase check decides which key a new device takes.
@@ -106,12 +108,27 @@ The circle routes are [`spec/circle.yaml`](https://github.com/consealdev/conseal
 - **A device added without the ceremony.** A save with no join request is
   how setup and recovery work, and the server can't tell it from someone
   with the user's sign-in adding a device. That device holds a wrapped AEK
-  only its own passphrase and Secret Key open, so it gains no access, and
-  the server tells the user, so a device they don't know is noticed and
-  revoked. Without the AEK it can't seal a name either, so the device list
-  shows it with none.
-- **Revoking.** The server deletes the revoked device's wrapped AEK, refuses it from then on, and tells the user when
-  it tries again. The device keeps the AEK it held ([§4.6](/docs/security/circle/#46-what-it-doesnt-do)).
+  only its own passphrase and Secret Key open, so it gains no access it
+  didn't have: only one that already held the AEK, such as a revoked
+  device, comes in able to read. The server tells the user either way, so
+  a device they don't know is noticed and revoked. Without the AEK it
+  can't seal a name either, so the device list shows it with none.
+- **Revoking.** The server deletes the revoked device's wrapped AEK,
+  refuses it from then on, on the sync routes and on every circle route
+  that names it, and tells the user when it tries again. What it can
+  still reach is what a new device reaches: the commitment, a join request
+  that a member approves only by comparing the codes, and a save with no
+  join request, which the server tells the user about. Holding the AEK,
+  an edited client can come back that way under a new id. A sync
+  request, and a request to a circle route only a member calls, names its
+  device in the `Conseal-Device-Id` header, which is the device's own
+  word: it keeps out a revoked device that follows the contract, such as
+  one the user forgot, but someone who holds the device and edits its
+  requests can name another device of the circle. They then go on
+  syncing, and managing the circle, revoking the user's other devices
+  included, for as long as the device's sign-in lasts. A blob URL
+  presigned before the revoke works until it expires. The device keeps
+  the AEK it held ([§4.6](/docs/security/circle/#46-what-it-doesnt-do)).
 
 ## 4.5 What it relies on
 
@@ -131,14 +148,15 @@ The circle routes are [`spec/circle.yaml`](https://github.com/consealdev/conseal
   checks it against the device's commitment before holding it. That sealed copy sits on the device, outside the
   store, and opens with whatever sealed it, without the passphrase: it is the app's to guard. A script running in the
   page can use the AEK and read the Secret Key ([§12.1](/docs/security/limits/#121-cross-site-scripting-xss)).
-- **The sign-in.** Setup and recovery register a device on the strength of the user's sign-in alone. Such a device
-  gains no access, but the device list is only as trustworthy as the sign-in.
+- **The sign-in.** Setup and recovery register a device on the strength
+  of the user's sign-in alone. Such a device gains no access it didn't
+  have ([§4.4](/docs/security/circle/#44-what-the-server-holds-and-refuses)), but the device list is only as trustworthy as the sign-in.
 
 ## 4.6 What it doesn't do
 
-- **Rotate keys.** A revoked device stops syncing but keeps the AEK it
-  held, and can open everything sealed under it. Making a revoked device
-  unable to read new data needs AEK rotation, which this version doesn't
-  define. On the user's own storage it doesn't even stop syncing until
-  every sign-in it has there is cut ([§10.4](/docs/security/own-storage/#104-a-revoked-device)).
+- **Rotate keys.** A revoked device that follows the contract stops syncing
+  ([§4.4](/docs/security/circle/#44-what-the-server-holds-and-refuses)) but keeps the AEK it held, and can open everything sealed under it.
+  Making a revoked device unable to read new data needs AEK rotation, which
+  this version doesn't define. On the user's own storage it doesn't even
+  stop syncing until every sign-in it has there is cut ([§10.4](/docs/security/own-storage/#104-a-revoked-device)).
 - **Guarantee availability.** The server can refuse, deny or expire any join, and withhold the device list.

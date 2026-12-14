@@ -13,7 +13,7 @@ when it is locked. Show them in the app's own words.
 | Error | Thrown when |
 |---|---|
 | `WrongPassphraseError` | The passphrase doesn't open this device's key, or doesn't match the approving device's passphrase |
-| `DeviceNotRegisteredError` | This device holds no keys for the circle, or the server no longer knows it. It has to join or recover |
+| `DeviceNotRegisteredError` | This device holds no keys for the circle, has no id to name itself with, or the server no longer knows it. It has to join or recover |
 | `LockedError` | The AEK was asked for while the circle is locked on this device |
 | `CommitmentMismatchError` | A key doesn't match the commitment the account published when the circle was created, or the account has no circle to join or recover |
 | `UnverifiedKeyError` | A join's AEK can't be shown to come from a device that knows the passphrase: the approval has no passphrase check, or its check vouches for another key. A dishonest server answering the join itself looks like this |
@@ -37,9 +37,14 @@ when it is locked. Show them in the app's own words.
 
 | Error | Thrown when |
 |---|---|
-| `SyncTransportError` | The server answered with an error status. It has `status`, the body's contract `code` when there is one, and `retryAfter`, the `Retry-After` header in seconds. A `401` means the user has to sign in |
+| `SyncTransportError` | The server answered with an error status. It has `status`, the body's contract `code` when there is one, and `retryAfter`, the `Retry-After` header in seconds. A `401` means the user has to sign in. A `403` with `device_revoked` or `unknown_device` means the device is out of the circle, and has to join or recover |
 | `SyncProtocolError` | The server answered in a way the contract doesn't allow, such as results that don't match the items pushed, or a success whose body isn't JSON |
 
-`sync()` throws a `SyncTransportError` with status 401 when the user isn't signed in. Any other failure of a collection is
-listed in the report's `failed`. A network failure is any error that isn't a `SyncTransportError`. A call that runs out
-of time throws a `DOMException` named `TimeoutError`, and the collections after it are listed with it, untried.
+`sync()` throws a `SyncTransportError` with status 401 when the user isn't
+signed in, one with status 403 and `device_revoked` or `unknown_device` when
+the device is out of the circle, and `DeviceNotRegisteredError` when the
+device has no id. Any other failure of a collection is listed in the
+report's `failed`, a `403` without those codes, such as one from a proxy,
+included. A network failure is any error that isn't a `SyncTransportError`.
+A call that runs out of time throws a `DOMException` named `TimeoutError`,
+and the collections after it are listed with it, untried.
