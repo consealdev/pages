@@ -41,4 +41,5 @@ when it is locked. Show them in the app's own words.
 | `SyncProtocolError` | The server answered in a way the contract doesn't allow, such as results that don't match the items pushed, or a success whose body isn't JSON |
 
 `sync()` throws a `SyncTransportError` with status 401 when the user isn't signed in. Any other failure of a collection is
-listed in the report's `failed`. A network failure is any error that isn't a `SyncTransportError`.
+listed in the report's `failed`. A network failure is any error that isn't a `SyncTransportError`. A call that runs out
+of time throws a `DOMException` named `TimeoutError`, and the collections after it are listed with it, untried.

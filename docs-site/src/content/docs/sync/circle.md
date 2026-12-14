@@ -19,8 +19,9 @@ const circle = new CircleClient({
 ```
 
 `IndexedDbCircleStore` takes the name of its database, `conseal-circle` by default. It stores the AEK as a
-non-extractable `CryptoKey`, so a script on the page can use it but can't read its bytes. `MemoryCircleStore` keeps
-everything in memory, for tests and for processes that join, act and leave.
+non-extractable `CryptoKey`, so a script on the page can use it but can't read its bytes. It closes its connection when
+another page of the app deletes or upgrades the database, so that page isn't left waiting, and opens it again on its next
+call. `MemoryCircleStore` keeps everything in memory, for tests and for processes that join, act and leave.
 
 An app that locks itself after a while without use passes
 `aekInMemory: true`, so the unlocked AEK never goes into the store,

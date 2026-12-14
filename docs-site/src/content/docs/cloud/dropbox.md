@@ -69,6 +69,9 @@ app in Dropbox.
 | `no_code` | The return carries no authorization code |
 | `exchange_failed` | Dropbox didn't exchange the code for tokens |
 
+When Dropbox doesn't answer the code exchange within a minute, it throws
+a `DOMException` named `TimeoutError` instead.
+
 ### Refreshing the tokens
 
 `refreshDropboxTokens(appKey, tokens)` gets a new access token with the
@@ -81,6 +84,7 @@ handles its tokens itself.
 | Dropbox no longer takes the refresh token: the user disconnected the app | `SyncTransportError` with status 401 and code `invalid_grant`. Sign in again |
 | Any other answer that isn't a success | `SyncTransportError`, with Dropbox's status |
 | A success with no access token in it | `SyncProtocolError` |
+| No answer within a minute | `DOMException` named `TimeoutError` |
 
 ## The transports
 
@@ -183,6 +187,13 @@ network failure, or a sign-in to redo, ends the loop by throwing too.
 | Dropbox throttles the requests | Nothing at first: the transport waits as long as Dropbox asks and tries again, up to 3 times. Then `SyncTransportError` with status 429 and `retryAfter` |
 | Any other answer that isn't a success | `SyncTransportError`, with Dropbox's status |
 | A network failure | What `fetch` threw, as it threw it |
+| No answer in time | `DOMException` named `TimeoutError`, which names the call and its limit. The request is cancelled |
+
+Every call has a time limit, since a request over a connection that died
+gets no answer at all: Dropbox has 60 seconds to answer, plus a second
+for each 10 kB the call moves, an upload's bytes or a download's. The
+long poll keeps its own 90 seconds. A sync ends at the first call that
+runs out of time ([what a sync reports](/docs/sync/records/)).
 
 The circle transport refuses what the circle's rules refuse with the
 contract's codes, such as `circle_exists`, `join_expired` and
