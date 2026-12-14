@@ -113,9 +113,10 @@ proven gone.
   moved to another record doesn't open. It needs a keyring that holds the
   AEK in memory only ([§4.5](/docs/security/circle/#45-what-it-relies-on)), derives the key for each call and never keeps
   it, and opens a record into memory only while the client is unlocked: a
-  locked engine reads and writes no record. What the app's storage then
+  locked engine opens and writes no record. What the app's storage then
   shows is the number of records in each collection, their ids and sizes,
-  their server versions, and which wait for a sync, but no value. A store
+  their server versions and schema versions, and which wait for a sync or
+  for a delete to go out, but no value. A store
   that indexes inside a value finds the sealed value, so the app sorts and
   searches in memory. A script running in the page while the device is
   unlocked still reads the records through the engine ([§12.1](/docs/security/limits/#121-cross-site-scripting-xss)). A record
@@ -133,3 +134,7 @@ proven gone.
 - **Hide activity.** Pushes happen when the app calls `sync`, a batch shows which records changed together, and record
   sizes aren't padded ([§11](/docs/security/server-knowledge/)).
 - **Rotate keys.** A revoked device keeps the AEK it held, and every record sealed under it.
+- **Stop a write to the device's store.** With `sealAtRest` a stored value is bound to its collection and id, not to a
+  version: someone who can write the app's storage can put an older sealed value of the same record back, and the
+  engine opens it as the record's value. The server version and the pending mark sit in the clear and can be changed
+  too. What the seal takes from them is a value of their own: they don't hold the key.

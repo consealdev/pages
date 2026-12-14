@@ -105,6 +105,8 @@ A device is locked at rest only when its app keeps the AEK in memory
 alone, or has called `lock()` ([§4.5](/docs/security/circle/#45-what-it-relies-on)). Then the risk is someone who knows
 the passphrase, or a device taken while unlocked. Otherwise the AEK sits
 in the device's store, and whoever holds the device opens what it pulls.
+The records it pulled are locked too only when the engine seals them
+(`sealAtRest`, [§6.7](/docs/security/sync/#67-what-it-relies-on)): otherwise they sit in plaintext in the app's store.
 
 What cuts it off is every Dropbox sign-in the device has. On the device
 itself, `revokeDropboxToken` ends the app's token. From elsewhere, a

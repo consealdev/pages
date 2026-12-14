@@ -114,26 +114,28 @@ seals under a key it derives from the AEK with `deriveKey`, bound to the
 record's collection and id, so a value moved to another record doesn't open.
 The server's copy is sealed under another key. The engine derives the key
 for each call and never keeps it: while the circle is locked, `get`, `save`,
-`remove`, `list` and `sync` throw what the keyring throws, `LockedError` for
-a `CircleClient`, and the records open again once the device is unlocked.
-Without a keyring that holds the AEK in memory only, `new SyncEngine` throws
+`remove`, `list` and `sync` throw what the keyring throws when there is a
+record to open or write, and the records open again once the device is
+unlocked. The keyring is anything that has `aek()` and `deriveKey(purpose)`,
+and a read-only `aekInMemory` that is `true`: a `CircleClient` made with
+`aekInMemory: true` is one. Without that, `new SyncEngine` throws
 `SyncConfigError`, since a key kept in storage would sit beside the records
 it seals.
 
 | What the store holds | |
 |---|---|
 | Sealed | The value of every record, the [keyring](/docs/sync/identity/) and the keys of waiting blobs among them |
-| As before | The record's id, the server version it builds on, whether it is pending or rejected, and its `rev`. The collection names, the pull cursors and the sealed blobs waiting for a sync are as they were |
+| As before | The record's id, the server version it builds on, its `schemaVersion`, whether it is pending or rejected (a delete waiting to be sent shows as a pending record with no value), and its `rev`. The collection names, the pull cursors and the sealed blobs waiting for a sync are as they were |
 
 Whoever reads the storage therefore sees how many records each collection
 holds, their ids and sizes, and which wait for a sync, but no value. A store
 that reads inside a value, such as an IndexedDB index on one of its fields,
 finds the sealed value there. Keep what the app sorts and searches by in
-memory while it is unlocked, built from `list`:
+memory while it is unlocked, built from the engine's `list`:
 
-| Method | |
+| Engine method | |
 |---|---|
-| `list(collection)` | Every record in the collection that isn't deleted, opened, in id order: `{ id, value, version, pending, rejected }`. It reads the whole collection, and throws `UnreadableRecordError` when a stored record doesn't open |
+| `sync.list(collection)` | Every record in the collection that isn't deleted, opened, in id order: `{ id, value, version, pending, rejected }`. It reads the whole collection, and throws `UnreadableRecordError` when a stored record doesn't open |
 
 A record that doesn't open, because another AEK sealed it or it was altered,
 makes the reads of its collection throw. So an app clears its store when the

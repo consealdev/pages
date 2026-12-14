@@ -55,6 +55,7 @@ const aek = await circle.aek();
 | `status()` | Where this device stands, from what it holds locally: `'unlocked'` (it holds the AEK), `'locked'` (it holds its keys and needs the passphrase) or `'unregistered'` (it holds no keys, so it has to join or recover) |
 | `isRegistered()` | Asks the server whether it still knows this device: false when the device never registered or was revoked |
 | `deviceId()` | This device's id, once it has created, joined or recovered the circle |
+| `aekInMemory` | A read-only property: whether this client holds the unlocked AEK in memory only, as the [option below](#holding-the-aek-in-memory-only) makes it. The engine's `sealAtRest` reads it |
 | `unlock(passphrase)` | Unlocks the device with its passphrase |
 | `unlockWithAek(aek)` | Unlocks the device with an AEK the app held, such as one a passkey opened, [below](#unlocking-with-a-passkey) |
 | `extractableAek(passphrase)` | The AEK as a key whose bytes can be read, to seal under another key. Keeps nothing |
@@ -104,8 +105,9 @@ an unlock lasts and calls `lock()` when it ends. Setting up, joining and
 recovering unlock the device in memory too.
 
 The engine's [`sealAtRest`](/docs/sync/storage/#sealed-at-rest) needs a client
-like this: it seals the records on the device under a key that the client
-derives from the AEK in memory, and loses when it locks.
+like this: it seals the records on the device under a key that it derives
+from the AEK for each call and never keeps, and the client lets go of the
+AEK when it locks.
 
 ## Keys of the app's own
 

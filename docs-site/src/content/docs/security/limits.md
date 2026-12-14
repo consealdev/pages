@@ -13,7 +13,8 @@ sidebar:
 **Threat:** injected JavaScript in the same origin can call `seal()`, `unseal()` and `loadCryptoKey()` directly, and use
 the app's `CircleClient` and `SyncEngine`. Non-extractable `CryptoKey` objects can't have their bytes read, but the
 attacker can still use them to encrypt, decrypt or sign anything, and can read what sits in the app's storage: the
-Secret Key, synced records, the keyring.
+Secret Key, synced records, the keyring. With `sealAtRest` the records and the keyring sit there sealed, and the script
+reads them through the engine while the device is unlocked.
 
 **Why Conseal can't fix this:** XSS breaks the browser's same-origin boundary. Once arbitrary JavaScript runs on your
 page, it can use every API, Conseal's included, as legitimately as your own code. This is an application-layer
