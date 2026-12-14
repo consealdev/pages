@@ -27,8 +27,9 @@ Each pair is a `CryptoKeyPair`. Others seal a message to `ecdh.publicKey` with t
 - **It is made once.** The first sync that finds no keyring on the server creates one. When two devices create one at once,
   the one whose push conflicts takes the other's, and `identity()` hands out only key pairs the server has taken.
 - **It is written back when lost.** Every sync pulls the keyring from the start, so when the server no longer has it,
-  as when its file was deleted from the user's Dropbox, a device that holds it sends it again in that same sync. When
-  another device made a new one meanwhile, this device takes that one.
+  as when its file was deleted from the user's Dropbox, a device that holds it sends it again in that same sync. When a
+  device that didn't hold it made a new one first, as one that joins or recovers before any device that holds it syncs,
+  this device takes that one instead.
 - **It is never exported.** Exports and backups leave the keyring out, and the private keys `identity()` returns can't be
   exported. On the device the keyring sits in the `RecordStore` in plaintext, like every record.
 - **It stays out of the app's view.** Sync events and the report's counts leave the keyring out. A keyring that didn't sync
