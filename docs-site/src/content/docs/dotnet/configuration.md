@@ -26,7 +26,7 @@ are checked at startup, so a typo is a startup error and not a failed request.
 | Key | Default | Meaning |
 |---|---|---|
 | `CursorSigningKey` | none | Base64 of at least 32 random bytes (`openssl rand -base64 32`). Signs pull cursors; changing it sends clients back to the start |
-| `Collections` | `[]` | Collection ids, beside those from `WithCollections`. At least one is needed. Each is 1 to 64 of `A-Z`, `a-z`, `0-9`, `_` and `-`, and none is listed twice. Any other id answers `404 unknown_collection`. The spec reserves `keyring`, for the user's identity: the routes always accept it, and it can't be configured |
+| `Collections` | `[]` | Collection ids, beside those from `WithCollections`. At least one is needed. Each is 1 to 64 of `A-Z`, `a-z`, `0-9`, `_` and `-`, and none is listed twice. Any other id answers `404 unknown_collection`. An id can't start with `_`, which the spec reserves for the client's own collections: the routes always accept `_keyring`, for the user's identity, without it being configured |
 | `UserIdClaim` | `sub` | The claim holding the user's id. With `sub`, `NameIdentifier` is read when `sub` is absent, since ASP.NET's JWT handler renames `sub` unless inbound claim mapping is off |
 | `MaxBatchItems` | `100` | The most items one push carries. More answers `413 too_many_items` |
 | `MaxPageItems` | `1000` | The most items one pull returns, whatever `limit` the client asks for |

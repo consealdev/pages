@@ -54,7 +54,7 @@ substitution.
 
 A `RecordStore` keeps each record's plaintext and sync state, and the pull cursor of each collection, on the device:
 IndexedDB, OPFS or memory. The engine reads and writes only through these methods, and keeps nothing else. It names a
-collection by the registry's name, which never leaves the device, and by `keyring`, the engine's own for the
+collection by the registry's name, which never leaves the device, and by `_keyring`, the engine's own for the
 [identity](/docs/sync/identity/): a store that sets up a place per collection, such as an IndexedDB object store, sets up
 that one too.
 
