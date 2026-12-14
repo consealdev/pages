@@ -16,9 +16,10 @@ All four functions need a [Secret Key](/docs/core/secret-key/).
 
 1. **The founding device, once per account.** `initCircle(mnemonic, passphrase, secretKey)` returns
    `{ wrappedAEK, aekCommitment, deviceId }`. Store `wrappedAEK` and `aekCommitment` on the server.
-2. **The new device, after it has taken the circle's commitment.** `createJoinRequest(aekCommitment)`
-   returns `{ request, ephemeralPrivateKey, verificationCode }`. Send `request`, and keep the private key and the
-   commitment in memory only.
+2. **The new device, after it has taken the circle's commitment.**
+   `createJoinRequest(aekCommitment)` returns
+   `{ request, ephemeralPrivateKey, verificationCode }`. Send `request`, and
+   keep the private key and the commitment in memory only.
 3. **A trusted device, once both codes match.** `authorizeJoin(joinRequest, wrappedAEK, passphrase, secretKey, serverReceivedAt)`
    returns a `SealedAEK`. Send it to the new device.
 4. **The new device, once both codes match.** `finalizeJoin(sealedAEK, ephemeralPrivateKey, passphrase, secretKey, aekCommitment)`
