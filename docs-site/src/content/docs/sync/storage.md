@@ -26,6 +26,12 @@ success, and lets network errors through.
 | `getBlob(collectionId, recordId, blobId)` | `GET` on the same route, then the download from the storage URL. `undefined` when storage holds no such blob |
 | `deleteBlob(collectionId, recordId, blobId)` | `DELETE` on the same route. Deleting a blob that isn't there succeeds |
 
+A server built to the contract needs this device's id in the
+`Conseal-Device-Id` header on every one of these routes, and answers a
+request without it with `400 invalid_request`. The interface passes no
+id, so a transport gets it itself, as `FetchSyncTransport` reads it from
+its `circle`.
+
 ## CircleTransport
 
 A `CircleTransport` has one method for each circle route: create the circle, read the commitment, store and read a
