@@ -75,8 +75,11 @@ what is left waits for the next one.
 | `failed` | The collections that didn't finish, each as `{ collection, error }`. They pick up where they stopped on the next sync |
 
 A collection that fails, offline or on a server error, is listed in `failed` and the others carry on. When the server's
-configuration can't be read, every collection is listed. `sync()` throws what the keyring throws when the device is
-locked, before anything is sent, and a `SyncTransportError` with status 401 when the user isn't signed in.
+configuration can't be read, every collection is listed. A call that runs out of time, with a `DOMException` named
+`TimeoutError` as the [Dropbox transports](/docs/cloud/dropbox/) and `AbortSignal.timeout` throw it, fails the
+collections after it too, untried: the connection is likely gone, and each would wait out a limit of its own. `sync()`
+throws what the keyring throws when the device is locked, before anything is sent, and a `SyncTransportError` with
+status 401 when the user isn't signed in.
 
 ### Events
 

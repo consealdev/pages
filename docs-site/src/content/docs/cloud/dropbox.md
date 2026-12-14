@@ -69,6 +69,9 @@ app in Dropbox.
 | `no_code` | The return carries no authorization code |
 | `exchange_failed` | Dropbox didn't exchange the code for tokens |
 
+When Dropbox doesn't answer the code exchange within a minute, it throws
+a `DOMException` named `TimeoutError` instead.
+
 ### Refreshing the tokens
 
 `refreshDropboxTokens(appKey, tokens)` gets a new access token with the
@@ -81,6 +84,7 @@ handles its tokens itself.
 | Dropbox no longer takes the refresh token: the user disconnected the app | `SyncTransportError` with status 401 and code `invalid_grant`. Sign in again |
 | Any other answer that isn't a success | `SyncTransportError`, with Dropbox's status |
 | A success with no access token in it | `SyncProtocolError` |
+| No answer within a minute | `DOMException` named `TimeoutError` |
 
 ## The transports
 
@@ -157,23 +161,30 @@ writes made at once.
 
 `DropboxSyncTransport.waitForChange` waits for any device to change the
 app's records, using Dropbox's long poll. It returns `true` once there is
-a change, and `false` after 90 seconds with none. Sync once before the
-first call, then loop while the app is open:
+a change, and `false` after 90 seconds with none, or up to 90 more, as
+Dropbox adds. Sync once before the first call, then loop while the app is
+open:
 
 ```ts
+import { SyncTransportError } from '@consealdev/conseal/sync';
+
 const watching = new AbortController();   // abort it when the app closes
 await sync.sync();
-try {
-    for (;;) {
+while (!watching.signal.aborted) {
+    try {
         if (await syncTransport.waitForChange(watching.signal)) await sync.sync();
+    } catch (error) {
+        if (watching.signal.aborted) break;
+        if (error instanceof SyncTransportError && error.status === 401) throw error;
+        await new Promise(resolve => setTimeout(resolve, 5_000));
     }
-} catch (error) {
-    if (!watching.signal.aborted) throw error;
 }
 ```
 
-Aborting the signal ends the wait, which throws the signal's reason. A
-network failure, or a sign-in to redo, ends the loop by throwing too.
+Aborting the signal ends the wait, which throws the signal's reason, and
+the loop. A sign-in to redo, a `SyncTransportError` with status 401, ends
+it too. On any other failure, such as a network failure or a wait Dropbox
+doesn't answer within 4 minutes, the loop waits 5 seconds and calls again.
 
 ## What an answer throws
 
@@ -183,6 +194,15 @@ network failure, or a sign-in to redo, ends the loop by throwing too.
 | Dropbox throttles the requests | Nothing at first: the transport waits as long as Dropbox asks and tries again, up to 3 times. Then `SyncTransportError` with status 429 and `retryAfter` |
 | Any other answer that isn't a success | `SyncTransportError`, with Dropbox's status |
 | A network failure | What `fetch` threw, as it threw it |
+| No answer in time | `DOMException` named `TimeoutError`, which names the call and its limit. The request is cancelled |
+
+Every call has a time limit, since a request over a connection that died
+gets no answer at all: Dropbox has 60 seconds to answer, plus a second
+for each 10 kB the call moves, an upload's bytes or a download's. A long
+poll also gets the time Dropbox may hold it, 90 seconds and up to 90
+more, so `waitForChange` gives up after 4 minutes. A sync ends at the
+first call that runs out of time
+([what a sync reports](/docs/sync/records/)).
 
 The circle transport refuses what the circle's rules refuse with the
 contract's codes, such as `circle_exists`, `join_expired` and
@@ -192,8 +212,10 @@ contract's codes, such as `circle_exists`, `join_expired` and
 
 `revokeDropboxToken(accessToken)` ends the device's sign-in at Dropbox:
 its access token, and its refresh token with it, stop working. Forget the
-tokens on the device either way. Removing the app from the connected
-apps in the user's Dropbox settings ends every device's sign-in at once.
+tokens on the device either way. When Dropbox doesn't answer within a
+minute, it throws a `DOMException` named `TimeoutError`. Removing the app
+from the connected apps in the user's Dropbox settings ends every
+device's sign-in at once.
 
 ## Security
 
