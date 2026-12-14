@@ -85,20 +85,31 @@ checks where the AEK came from as `CircleClient` does.
 
 The circle routes are [`spec/circle.yaml`](https://github.com/consealdev/conseal/blob/main/spec/circle.yaml).
 
-- **What it holds.** Each device's wrapped AEK, the AEK commitment, device names and platforms, and while a join
-  waits, the new device's public key, then the AEK and a passphrase check sealed to that key. None of it opens without
-  what stays on the devices: a passphrase and a Secret Key, or the new device's private key.
-- **What it sees.** When devices join and are revoked, how many there are, and what their users call them.
+- **What it holds.** Each device's wrapped AEK and its name and platform
+  sealed under the AEK, the AEK commitment, and while a join waits, the new
+  device's public key, then the AEK and a passphrase check sealed to that
+  key. None of it opens without what stays on the devices: a passphrase and
+  a Secret Key, or the new device's private key.
+- **What it sees.** When devices join and are revoked, and how many there
+  are. It doesn't see what their users call them: a device seals its name
+  and platform under the AEK, padded to one size so the size doesn't give
+  the name away, and bound to its own id. The join request carries
+  neither, so the approving device shows the code and when the request
+  came in. Each request's user agent still tells it what kind of device
+  sent it ([§11](/docs/security/server-knowledge/)).
 - **A substituted commitment.** The commitment is written once. A server that changes it, or lies about it from the
   start, can make every join fail. It can't make a device take a key of its own that way: the codes cover the
   commitment, so a lie shows as codes that differ, and the passphrase check decides which key a new device takes.
 - **A replayed join.** A join request is used once and expires by the server's clock, so an old approval can't
   complete a later join. A dishonest server can keep a request open longer; approving it still needs the code
   comparison.
-- **A device added without the ceremony.** A save with no join request is how setup and recovery work, and the server
-  can't tell it from someone with the user's sign-in adding a device. That device holds a wrapped AEK only its own
-  passphrase and Secret Key open, so it gains no access, and the server tells the user, so a device they don't know is
-  noticed and revoked.
+- **A device added without the ceremony.** A save with no join request is
+  how setup and recovery work, and the server can't tell it from someone
+  with the user's sign-in adding a device. That device holds a wrapped AEK
+  only its own passphrase and Secret Key open, so it gains no access, and
+  the server tells the user, so a device they don't know is noticed and
+  revoked. Without the AEK it can't seal a name either, so the device list
+  shows it with none.
 - **Revoking.** The server deletes the revoked device's wrapped AEK, refuses it from then on, and tells the user when
   it tries again. The device keeps the AEK it held ([§4.6](/docs/security/circle/#46-what-it-doesnt-do)).
 

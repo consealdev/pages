@@ -49,9 +49,10 @@ between it and the files:
 - **Add a device to the list, or take one off it.** A device file it adds
   holds a wrapped AEK that only its own passphrase and Secret Key open,
   as in [§4.4](/docs/security/circle/#44-what-the-server-holds-and-refuses), but no server tells the user: the device only shows in the
-  list. A device file it deletes takes the device off the list, and the
-  device goes on working: it keeps its wrapped AEK in its own store
-  ([§4.5](/docs/security/circle/#45-what-it-relies-on)), and its own Dropbox sign-in.
+  list, with no name unless whoever wrote it holds the AEK, as a revoked
+  device does. A device file it deletes takes the device off the list,
+  and the device goes on working: it keeps its wrapped AEK in its own
+  store ([§4.5](/docs/security/circle/#45-what-it-relies-on)), and its own Dropbox sign-in.
 - **Change files outside the app.** A record file deleted in Dropbox,
   rather than through a tombstone, is passed over by the pull, and the
   devices that hold the record keep it. A file edited by hand fails to
@@ -148,6 +149,6 @@ doesn't define ([§4.6](/docs/security/circle/#46-what-it-doesnt-do)).
 Dropbox learns what a server learns ([§11](/docs/security/server-knowledge/)), with the names in plain sight:
 collection ids are folder names and record ids are file names. Each
 file's size is that of its record or blob, the time Dropbox records for
-each change dates the write, and a device file holds the device's name,
-platform and the time it joined beside its wrapped AEK. Dropbox also
-knows the account the folder belongs to.
+each change dates the write, and a device file holds the time the
+device joined beside its wrapped AEK and its sealed name and platform.
+Dropbox also knows the account the folder belongs to.
