@@ -103,6 +103,10 @@ await circle.lock();
 an unlock lasts and calls `lock()` when it ends. Setting up, joining and
 recovering unlock the device in memory too.
 
+The engine's [`sealAtRest`](/docs/sync/storage/#sealed-at-rest) needs a client
+like this: it seals the records on the device under a key that the client
+derives from the AEK in memory, and loses when it locks.
+
 ## Keys of the app's own
 
 `deriveKey` derives an AES-GCM key from the AEK with HKDF-SHA-256 under the

@@ -24,10 +24,10 @@ when it is locked. Show them in the app's own words.
 
 | Error | Thrown by | When |
 |---|---|---|
-| `SyncConfigError` | `defineCollections`, `new SyncEngine` | The registry isn't valid, or names a merge policy that isn't registered |
+| `SyncConfigError` | `defineCollections`, `new SyncEngine` | The registry isn't valid, or names a merge policy that isn't registered, or `sealAtRest` is set and the keyring doesn't hold the AEK in memory only |
 | `InvalidRecordError` | `save`, the blob calls | A record id or value isn't one the engine can sync, or the server is known to refuse a blob |
 | `ImmutableRecordError` | `save`, `remove` | A record in an append-only collection was asked to change or be deleted |
-| `UnreadableRecordError` | `openBlob` | A sealed blob doesn't open: it was altered, moved to another record or collection, or sealed under another AEK, or it doesn't match its reference |
+| `UnreadableRecordError` | `openBlob`, and the reads of a store sealed by `sealAtRest` | A sealed blob, or a record the device keeps sealed, doesn't open: it was altered, moved to another record or collection, or sealed under another AEK, or it doesn't match its reference |
 | `BlobNotFoundError` | `openBlob` | A blob a record refers to isn't on this device or the server: it was deleted, or never uploaded |
 | `KeyringError` | `identity` | The user's identity isn't on this device: the keyring hasn't synced here, the server's keyring doesn't open under this circle's AEK, or it doesn't hold the identity's keys |
 | `ArchiveError` | `importAll` | The file isn't an export or a sealed backup this version reads, or it was damaged, cut short or altered |

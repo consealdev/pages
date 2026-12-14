@@ -48,7 +48,7 @@ It has four layers, one per entry point of `@consealdev/conseal`:
 | **Passphrase** | The user's chosen credential, combined with the SK in PBKDF2 | The user's memory |
 | **BIP-39 mnemonic** | 24 words the AEK is derived from, kept as an offline backup | The user's written record only |
 | **DEK** (Data Encryption Key) | A fresh AES-256-GCM key per record write and per blob, sealed under the AEK | Beside its ciphertext |
-| **Plaintext** | The app's data before sealing | JavaScript memory, and with sync, the app's `RecordStore` ([§6](/docs/security/sync/)) |
+| **Plaintext** | The app's data before sealing | JavaScript memory, and with sync, the app's `RecordStore` ([§6](/docs/security/sync/)), unless the engine seals it there |
 | **Ciphertext** | AES-256-GCM sealed records and blobs | The server and its object storage, or the user's own storage |
 | **Identity key pairs** | The user's ECDH and ECDSA key pairs, for messages sealed to them and signatures they make | Public keys wherever the app publishes them. Private keys on the device, and with sync in the keyring record of the `_keyring` collection ([§7](/docs/security/identity/)) |
 | **Passphrase check** | A salted PBKDF2 hash of the approving device's passphrase, with a digest of the sealed AEK | Sealed to the joining device, only while a join runs |

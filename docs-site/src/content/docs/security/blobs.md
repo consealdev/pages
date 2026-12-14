@@ -42,7 +42,8 @@ object storage, through presigned URLs.
   `BlobNotFoundError` on the other devices, and one that drops a reference leaves the blob on the server until it's
   detached or its record deleted.
 - **The device's storage.** A blob waiting to upload sits sealed in the `RecordStore`, with its DEK beside it in the
-  record's plaintext value. Anything that can read the app's storage reads it, as it reads the records.
+  record's plaintext value. Anything that can read the app's storage reads it, as it reads the records, unless the
+  engine seals them (`sealAtRest`, [§6.7](/docs/security/sync/#67-what-it-relies-on)).
 - **The backend's storage rules.** The server presigns each upload for the sealed size it was told; the bucket's CORS
   rules, access policies and the lifetime of its URLs are the backend's.
 

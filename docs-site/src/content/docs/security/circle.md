@@ -148,6 +148,10 @@ The circle routes are [`spec/circle.yaml`](https://github.com/consealdev/conseal
   checks it against the device's commitment before holding it. That sealed copy sits on the device, outside the
   store, and opens with whatever sealed it, without the passphrase: it is the app's to guard. A script running in the
   page can use the AEK and read the Secret Key ([§12.1](/docs/security/limits/#121-cross-site-scripting-xss)).
+  With `sealAtRest`, the sync engine uses a key derived from the AEK to keep
+  the records it holds in the app's `RecordStore` sealed too ([§6.7](/docs/security/sync/#67-what-it-relies-on)). It
+  needs the AEK in memory only, so what sits on the device opens only while
+  the client is unlocked.
 - **The sign-in.** Setup and recovery register a device on the strength
   of the user's sign-in alone. Such a device gains no access it didn't
   have ([§4.4](/docs/security/circle/#44-what-the-server-holds-and-refuses)), but the device list is only as trustworthy as the sign-in.

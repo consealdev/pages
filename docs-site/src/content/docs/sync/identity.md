@@ -31,7 +31,8 @@ Each pair is a `CryptoKeyPair`. Others seal a message to `ecdh.publicKey` with t
   device that didn't hold it made a new one first, as one that joins or recovers before any device that holds it syncs,
   this device takes that one instead.
 - **It is never exported.** Exports and backups leave the keyring out, and the private keys `identity()` returns can't be
-  exported. On the device the keyring sits in the `RecordStore` in plaintext, like every record.
+  exported. On the device the keyring sits in the `RecordStore` like every record: in plaintext, or sealed when the engine's
+  [`sealAtRest`](/docs/sync/storage/#sealed-at-rest) is set.
 - **It stays out of the app's view.** Sync events and the report's counts leave the keyring out. A keyring that didn't sync
   is listed in `failed` as `_keyring`.
 

@@ -49,6 +49,7 @@ A record is a JSON object in a collection, with an id that is a random lowercase
 | Method | What it does |
 |---|---|
 | `get(collection, id)` | The record's value on this device. `undefined` when there is none, or it is deleted |
+| `list(collection)` | Every record in the collection on this device that isn't deleted, in id order, each with its value and where it stands with the server. For an app that keeps its records in memory while it is unlocked, with a store that [seals them](/docs/sync/storage/#sealed-at-rest) |
 | `save(collection, id, value)` | Saves the record on this device, creating it when `id` is new, and marks it for the next sync |
 | `remove(collection, id)` | Deletes the record on this device. The next sync tells the server, which keeps a tombstone so the other devices delete it too |
 | `sync()` | Pushes this device's changes and pulls the other devices', collection by collection |

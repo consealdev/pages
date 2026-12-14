@@ -41,9 +41,9 @@ being able to open it.
 ## 7.2 What it relies on
 
 - **Plaintext at rest.** On the device the keyring is a record like any other: the private keys sit as JWKs in the
-  app's `RecordStore`, in plaintext. `identity` imports them as non-extractable `CryptoKey`s, which keeps them out of
-  what the app passes around, not out of the store. A script that can read the app's storage reads them, as it could
-  open the keyring with the AEK anyway.
+  app's `RecordStore`, in plaintext, or sealed with the rest of the record under `sealAtRest` ([§6.7](/docs/security/sync/#67-what-it-relies-on)). `identity` imports
+  them as non-extractable `CryptoKey`s, which keeps them out of what the app passes around, not out of the store. In
+  plaintext, a script that can read the app's storage reads them, as it could open the keyring with the AEK anyway.
 - **An honest server, for one identity.** A server that hides the keyring from a device that doesn't hold it yet makes
   that device create a second one, and can later serve either to either device. Both are the user's own, made on their
   devices, so this costs messages, not secrecy: a message sealed to one doesn't open with the other. Against an honest

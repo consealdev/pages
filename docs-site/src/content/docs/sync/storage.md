@@ -65,11 +65,14 @@ substitution.
 
 ## RecordStore
 
-A `RecordStore` keeps each record's plaintext and sync state, and the pull cursor of each collection, on the device:
-IndexedDB, OPFS or memory. The engine reads and writes only through these methods, and keeps nothing else. It names a
-collection by the registry's name, which never leaves the device, and by `_keyring`, the engine's own for the
-[identity](/docs/sync/identity/): a store that sets up a place per collection, such as an IndexedDB object store, sets up
-that one too.
+A `RecordStore` keeps each record and its sync state, and the pull cursor of
+each collection, on the device: IndexedDB, OPFS or memory. It holds the
+values in plaintext, unless the engine [seals them](#sealed-at-rest). The
+engine reads and writes only through these methods, and keeps nothing else.
+It names a collection by the registry's name, which never leaves the device,
+and by `_keyring`, the engine's own for the
+[identity](/docs/sync/identity/): a store that sets up a place per
+collection, such as an IndexedDB object store, sets up that one too.
 
 | Method | |
 |---|---|
@@ -80,10 +83,62 @@ that one too.
 | `getCursor(collection)`, `setCursor(collection, cursor)` | Where the collection's next pull starts. `undefined` starts from the beginning |
 | `getBlob`, `putBlob`, `removeBlob`, `pendingBlobs` | The collection's blob changes that wait for a sync: sealed blobs to upload, and blobs to delete. A blob attached offline stays on the device until it uploads |
 
-A `LocalRecord` is `{ id, value, version, schemaVersion, pending, rejected, rev }`: the plaintext, local-only fields
+A `LocalRecord` is `{ id, value, version, schemaVersion, pending, rejected, rev }`: the value, local-only fields
 included, and `undefined` when the device deleted it and the delete isn't pushed; the server version the copy builds on;
 whether the value has a change the server doesn't have; the code the engine stopped retrying with; and `rev`, which rises
 on every write to the record, so no write overwrites one it didn't see.
+
+### Sealed at rest
+
+A store that holds plaintext lets the app index and query its records, and
+lets anyone who can read the device's storage read them. An app whose
+records shouldn't sit readable there sets `sealAtRest` on the engine, with a
+circle client that holds the AEK [in memory
+only](/docs/sync/circle/#holding-the-aek-in-memory-only):
+
+```ts
+const circle = new CircleClient({ transport: circleTransport, store: circleStore, aekInMemory: true });
+
+const sync = new SyncEngine({
+    collections,
+    transport: syncTransport,
+    store: myRecordStore,
+    keyring: circle,
+    sealAtRest: true,
+});
+```
+
+The engine then seals each record's whole value, a collection's local-only
+fields included, before it reaches the store, and opens it when it reads. It
+seals under a key it derives from the AEK with `deriveKey`, bound to the
+record's collection and id, so a value moved to another record doesn't open.
+The server's copy is sealed under another key. The engine derives the key
+for each call and never keeps it: while the circle is locked, `get`, `save`,
+`remove`, `list` and `sync` throw what the keyring throws, `LockedError` for
+a `CircleClient`, and the records open again once the device is unlocked.
+Without a keyring that holds the AEK in memory only, `new SyncEngine` throws
+`SyncConfigError`, since a key kept in storage would sit beside the records
+it seals.
+
+| What the store holds | |
+|---|---|
+| Sealed | The value of every record, the [keyring](/docs/sync/identity/) and the keys of waiting blobs among them |
+| As before | The record's id, the server version it builds on, whether it is pending or rejected, and its `rev`. The collection names, the pull cursors and the sealed blobs waiting for a sync are as they were |
+
+Whoever reads the storage therefore sees how many records each collection
+holds, their ids and sizes, and which wait for a sync, but no value. A store
+that reads inside a value, such as an IndexedDB index on one of its fields,
+finds the sealed value there. Keep what the app sorts and searches by in
+memory while it is unlocked, built from `list`:
+
+| Method | |
+|---|---|
+| `list(collection)` | Every record in the collection that isn't deleted, opened, in id order: `{ id, value, version, pending, rejected }`. It reads the whole collection, and throws `UnreadableRecordError` when a stored record doesn't open |
+
+A record that doesn't open, because another AEK sealed it or it was altered,
+makes the reads of its collection throw. So an app clears its store when the
+AEK is replaced, as when the circle is set up again, and when it turns
+`sealAtRest` on over a store that holds plaintext records.
 
 ## CircleStore
 
