@@ -144,7 +144,9 @@ that doesn't open, which the engine reports and passes over.
 The keyring, which carries the user's [identity](/docs/sync/identity/),
 is a record like the others, in `sync/_keyring/`, which file browsers
 show before the app's collections. When its file is deleted, the next
-sync of a device that holds it writes it back.
+sync of a device that holds it writes it back. When a device that
+doesn't hold it syncs first, that device makes a new one, which every
+device then takes.
 
 The transport sizes a sync to Dropbox: a record's ciphertext up to about
 112 MB and a blob up to 150 MB, what one upload takes, and 100 records
