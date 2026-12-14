@@ -18,12 +18,13 @@ Sealing hides content, not the shape of the activity around it. A server that fo
 | Ciphertext and blob sizes | Roughly how large each record and blob is. Nothing is padded |
 | When each write, delete and pull happens | How active the user is, and when. `seq` orders writes; `deletedAt` and request times date them |
 | Which records change together | Records pushed in one batch were probably edited together |
-| The circle's devices | When devices join and are revoked, how many there are, and what their users call them ([§4.4](/docs/security/circle/#44-what-the-server-holds-and-refuses)) |
+| The circle's devices | When devices join and are revoked, and how many there are ([§4.4](/docs/security/circle/#44-what-the-server-holds-and-refuses)) |
 | Channel membership | Who is in which channel, when invites happen, and the size and timing of what members write ([§5.4](/docs/security/channels/#54-what-the-server-still-learns)) |
 | The client's IP address and user agent | What the transport always shows |
 
-It doesn't see the plaintext, field names, collection names, the AEK or any DEK, or the merge's clocks. No vector clock
-travels in the clear, where it would count the user's devices and their edits: the clocks a merge needs travel inside
-the ciphertext.
+It doesn't see the plaintext, field names, collection names, device names,
+the AEK or any DEK, or the merge's clocks. No vector clock travels in the
+clear, where it would count the user's devices and their edits: the clocks a
+merge needs travel inside the ciphertext.
 
 An app's privacy copy should state this list plainly rather than claim the server learns nothing.

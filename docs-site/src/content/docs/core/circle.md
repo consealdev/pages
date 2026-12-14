@@ -16,7 +16,7 @@ All four functions need a [Secret Key](/docs/core/secret-key/).
 
 1. **The founding device, once per account.** `initCircle(mnemonic, passphrase, secretKey)` returns
    `{ wrappedAEK, aekCommitment, deviceId }`. Store `wrappedAEK` and `aekCommitment` on the server.
-2. **The new device, after it has taken the circle's commitment.** `createJoinRequest(aekCommitment, deviceMeta?)`
+2. **The new device, after it has taken the circle's commitment.** `createJoinRequest(aekCommitment)`
    returns `{ request, ephemeralPrivateKey, verificationCode }`. Send `request`, and keep the private key and the
    commitment in memory only.
 3. **A trusted device, once both codes match.** `authorizeJoin(joinRequest, wrappedAEK, passphrase, secretKey, serverReceivedAt)`
@@ -35,7 +35,7 @@ initCircle(mnemonic: string, passphrase: string, secretKey: Uint8Array): Promise
   deviceId: string
 }>
 
-createJoinRequest(aekCommitment: ArrayBuffer | Uint8Array, deviceMeta?: { name?: string, platform?: string }): Promise<{
+createJoinRequest(aekCommitment: ArrayBuffer | Uint8Array): Promise<{
   request: JoinRequest
   ephemeralPrivateKey: CryptoKey
   verificationCode: string
@@ -60,7 +60,6 @@ interface JoinRequest {
   deviceId: string
   ephemeralPublicKey: JsonWebKey
   createdAt: string   // set by the joining device, for display only
-  deviceMeta?: { name?: string, platform?: string }
 }
 
 interface SealedAEK {
@@ -70,7 +69,8 @@ interface SealedAEK {
 }
 ```
 
-`createdAt` is set by the joining device, so it can be forged: `authorizeJoin` doesn't read it.
+`createdAt` is set by the joining device, so it can be forged: `authorizeJoin` doesn't read it. A request carries no
+name: whoever relays it could write any name there, so the new device names itself once it holds the AEK.
 
 ## Example
 
@@ -87,7 +87,7 @@ const { wrappedAEK, aekCommitment } = await initCircle(mnemonic, passphrase, sec
 // Send wrappedAEK and aekCommitment to the server
 
 // New device: it has the commitment from the server before it makes its request
-const { request, ephemeralPrivateKey, verificationCode } = await createJoinRequest(aekCommitment, { name: 'Phone' })
+const { request, ephemeralPrivateKey, verificationCode } = await createJoinRequest(aekCommitment)
 // Send request to the server. Show verificationCode. Keep ephemeralPrivateKey and aekCommitment in memory.
 
 // Trusted device: the code for that request, from its own commitment

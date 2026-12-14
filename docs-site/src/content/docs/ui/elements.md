@@ -28,7 +28,7 @@ The others belong to some elements:
 | Property | On | Meaning |
 |---|---|---|
 | `min-passphrase-length` | `<conseal-setup>`, `<conseal-unlock>` | The shortest passphrase the user may choose, `12` by default. `<conseal-unlock>` uses it for the new passphrase of a recovery |
-| `deviceMeta` | `<conseal-setup>`, `<conseal-unlock>`, `<conseal-join>` | What the device calls itself in the device list: `{ name?, platform? }`. A property, never an attribute. `<conseal-unlock>` uses it after a recovery |
+| `deviceMeta` | `<conseal-setup>`, `<conseal-unlock>`, `<conseal-join>` | What the device calls itself in the device list: `{ name?, platform? }`, sealed under the AEK before it is sent. A property, never an attribute. `<conseal-unlock>` uses it after a recovery |
 | `recovery` | `<conseal-unlock>` | Opens on the recovery form for a device in the circle, for an app that asks for the passphrase on its own screen. Going back from it fires `needs-passphrase`. Off by default |
 | `poll-interval` | `<conseal-join>` | How often to ask whether the request was approved, in milliseconds, `3000` by default |
 | `mnemonic` | `<conseal-phrase>` | The recovery phrase to show. A property, never an attribute, so the phrase stays out of the page's markup |
@@ -96,14 +96,17 @@ now" button. A request that expires, is denied or fails ends with a button to st
 ## `<conseal-approve-join>`
 
 Approves or denies a new device's join request, on a device that is in the circle. It shows the first waiting request and
-how many are waiting: the device's name and platform, when it asked, and the request's verification code. The Approve
+how many are waiting: when it asked and the request's verification code. A request carries no name, since whoever relays
+it could write any name there: the new device names itself once it has joined. The Approve
 button works only once the user ticks that the code matches the one on the new device and enters their passphrase. That
 comparison is the ceremony's defence against someone posting a request of their own.
 
 ## `<conseal-devices>`
 
 Lists the circle's devices, marks this one, and lets the user remove any
-of the others. It is optional: no key material passes through it.
+of the others. It is optional: no key material passes through it. The
+names are sealed under the AEK, so on a locked device it asks the user
+to unlock first.
 Revoking a device stops it syncing, and it keeps the AEK it holds. On
 the user's own Dropbox, a revoked device goes on syncing until every
 sign-in it has there is cut: see

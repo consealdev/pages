@@ -38,13 +38,13 @@ where it returns `undefined`.
 | `createCircle(circle)` | `POST /`: registers the founding device and the AEK commitment |
 | `getCommitment()` | `GET /`: the commitment, or `undefined` when the account has no circle |
 | `getWrappedAek(deviceId)` | `GET /devices/{deviceId}/wrapped-aek`: or `undefined` when the server doesn't know the device or it was revoked |
-| `saveWrappedAek(deviceId, wrappedAek, deviceMeta, challengeId?)` | `PUT /devices/{deviceId}/wrapped-aek`. `challengeId` is set when the device joined through the ceremony, and absent after a recovery |
+| `saveWrappedAek(deviceId, wrappedAek, sealedMeta, challengeId?)` | `PUT /devices/{deviceId}/wrapped-aek`. `sealedMeta` is the device's name and platform, sealed under the AEK; `undefined` keeps the one stored. `challengeId` is set when the device joined through the ceremony, and absent after a recovery |
 | `createJoin(request)` | `POST /joins`: returns the challenge's id and the account's commitment |
 | `getJoinStatus(challengeId)` | `GET /joins/{challengeId}`: `pending`, `authorized` with the sealed AEK and its passphrase check, `expired` or `denied` |
 | `listPendingJoins()` | `GET /joins`: each request with its `receivedAt`, the server's time in Unix milliseconds, never the request's own |
 | `authorizeJoin(challengeId, sealedAek, passphraseCheck)` | `POST /joins/{challengeId}/authorize` |
 | `denyJoin(challengeId)` | `POST /joins/{challengeId}/deny` |
-| `listDevices()` | `GET /devices` |
+| `listDevices()` | `GET /devices`: each device with its `sealedMeta` as stored, which `CircleClient` opens |
 | `revokeDevice(deviceId)` | `DELETE /devices/{deviceId}` |
 
 The commitment is the SHA-256 of the raw AEK, in base64. It is written once: a server that lets it change allows key

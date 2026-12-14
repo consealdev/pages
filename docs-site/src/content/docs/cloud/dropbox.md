@@ -129,7 +129,7 @@ its place.
 sync/<collectionId>/<recordId>.json       a sealed record, or a tombstone
 sync/<collectionId>/<recordId>/<blobId>   a sealed blob
 circle/commitment.json                    the AEK commitment, written once
-circle/devices/<deviceId>.json            a device's wrapped AEK, name and platform
+circle/devices/<deviceId>.json            a device's wrapped AEK, and its name and platform sealed
 circle/joins/<challengeId>.json           a join request, then its answer
 ```
 
