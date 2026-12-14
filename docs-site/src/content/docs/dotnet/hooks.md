@@ -1,6 +1,6 @@
 ---
 title: Hooks
-description: "IConsealSyncHooks reports changes to a user's circle after they are stored: a device joined, a device was revoked, or a revoked device made contact."
+description: "IConsealSyncHooks reports what happens in a user's circle: a device joined, a device was revoked, or a revoked device made contact."
 sidebar:
     order: 4
 ---
@@ -30,8 +30,8 @@ public sealed class MyCircleNotifications : IConsealSyncHooks
 |---|---|
 | `OnDeviceJoinedAsync` | A device joined the user's circle. `kind` says how: `Founding` when it created the circle, `Ceremony` when a trusted device approved its request, and `Recovery` when it saved a wrapped AEK without a join request. The server can't tell a recovery from someone with the user's sign-in adding a device, so tell the user |
 | `OnDeviceRevokedAsync` | A device was revoked |
-| `OnRevokedDeviceContactAsync` | A request named a revoked device: it asked for its wrapped AEK, saved one, or asked to join again. The server refuses it, and the device still holds the AEK it had |
+| `OnRevokedDeviceContactAsync` | A request named a revoked device: it asked for its wrapped AEK, saved one, or asked to join again, or named itself in `Conseal-Device-Id` to sync or to manage the circle. The server refuses it, and the device still holds the AEK it had. A revoked device that keeps syncing calls it on every request, so tell the user once |
 
-Each hook runs after the change is stored. A hook that throws is logged, and the request still succeeds, so a broken
+Each hook runs after its change is stored, or its refusal decided. A hook that throws is logged, and the request still succeeds, so a broken
 notification can't leave a device halfway through the ceremony. The `CancellationToken` is cancelled when the request is
 aborted.

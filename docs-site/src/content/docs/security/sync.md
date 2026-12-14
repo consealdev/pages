@@ -25,9 +25,12 @@ defines: each write sealed under a fresh DEK, the DEK sealed under the AEK, both
 
 ## 6.2 What `SyncEngine` enforces
 
-- **Nothing in the clear but the contract's fields.** A push carries the record id, the server's version and the
-  three envelope fields. No clock, timestamp, device id or field name travels outside the ciphertext. The
-  `schemaVersion` is sealed inside it.
+- **Nothing in the clear but the contract's fields.** A push carries the
+  record id, the server's version and the three envelope fields. No clock,
+  timestamp or field name travels outside the ciphertext, and the
+  `schemaVersion` is sealed inside it. The device's id goes in each
+  request's `Conseal-Device-Id` header, as the contract asks, and never in
+  a record: a pulled record doesn't say which device wrote it.
 - **Local-only fields stay local.** Fields a collection lists as `localOnly` are removed before sealing, and kept from
   this device's copy on every merge, so another device's value never replaces them.
 - **Ids that tell nothing.** `save` refuses any id but a lowercase random UUID, so an app can't use a provider's file

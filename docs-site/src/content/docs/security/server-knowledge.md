@@ -18,7 +18,7 @@ Sealing hides content, not the shape of the activity around it. A server that fo
 | Ciphertext and blob sizes | Roughly how large each record and blob is. Neither is padded |
 | When each write, delete and pull happens | How active the user is, and when. `seq` orders writes; `deletedAt` and request times date them |
 | Which records change together | Records pushed in one batch were probably edited together |
-| The circle's devices | When devices join and are revoked, and how many there are ([§4.4](/docs/security/circle/#44-what-the-server-holds-and-refuses)) |
+| The circle's devices | When devices join and are revoked, how many there are, and which one makes each sync request and each request to a circle route only a member calls ([§4.4](/docs/security/circle/#44-what-the-server-holds-and-refuses)) |
 | Channel membership | Who is in which channel, when invites happen, and the size and timing of what members write ([§5.4](/docs/security/channels/#54-what-the-server-still-learns)) |
 | The client's IP address and user agent | What the transport always shows |
 

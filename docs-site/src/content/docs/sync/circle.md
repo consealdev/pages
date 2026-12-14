@@ -67,7 +67,7 @@ const aek = await circle.aek();
 | `approveJoin(join, passphrase, true)` | Approves a request, once the user has confirmed that the codes match |
 | `denyJoin(challengeId)` | Denies a request |
 | `devices()` | The circle's devices, each with `deviceId`, `name`, `platform` and `registeredAt` when they are known, and `current` on this one. Throws `LockedError` until the device is unlocked |
-| `revokeDevice(deviceId)` | Revokes a device: it stops syncing. It keeps the AEK it already holds, so revoking isn't taking the key back. On the user's own Dropbox it goes on syncing until every sign-in it has there is cut ([security](/docs/cloud/dropbox/#security)) |
+| `revokeDevice(deviceId)` | Revokes a device: the server refuses it from then on, so it stops syncing. It keeps the AEK it already holds, so revoking isn't taking the key back. On the user's own Dropbox it goes on syncing until every sign-in it has there is cut ([security](/docs/cloud/dropbox/#security)) |
 
 `deviceMeta` is what a device calls itself in the device list:
 `{ name?, platform? }`, a name of at most 256 characters and a platform of

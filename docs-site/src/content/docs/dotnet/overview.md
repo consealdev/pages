@@ -46,9 +46,15 @@ app.MapConsealSyncRoutes("sync");
 app.MapConsealCircleRoutes("circle");
 ```
 
-Every route requires an authenticated user, whose id the routes read from the app's sign-in: the `sub` claim by default.
-Each route group comes back from `Map…`, so the app adds its own conventions, such as `.RequireRateLimiting("sync")`: the
-spec's `429` is the app's to send.
+Every route requires an authenticated user, whose id the routes read
+from the app's sign-in: the `sub` claim by default. The sync routes, and
+the circle routes only a member calls, also require a device of that
+user's circle, named in the `Conseal-Device-Id` header, and refuse a
+revoked one with `403 device_revoked`. `FetchSyncTransport` and
+`CircleClient` send it, and a backend on another origin allows it in its
+CORS rules. Each route group comes back from `Map…`, so the app adds its
+own conventions, such as `.RequireRateLimiting("sync")`: the spec's `429`
+is the app's to send.
 
 The collection ids are the ones in the client's [registry](/docs/sync/records/#collections), never the names. The app also
 needs a signing key for the pull cursors: the [configuration](/docs/dotnet/configuration/) lists it with the rest.
