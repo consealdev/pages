@@ -113,14 +113,14 @@ fields included, before it reaches the store, and opens it when it reads. It
 seals under a key it derives from the AEK with `deriveKey`, bound to the
 record's collection and id, so a value moved to another record doesn't open.
 The server's copy is sealed under another key. The engine derives the key
-for each call and never keeps it: while the circle is locked, `get`, `save`,
-`remove`, `list` and `sync` throw what the keyring throws when there is a
-record to open or write, and the records open again once the device is
-unlocked. The keyring is anything that has `aek()` and `deriveKey(purpose)`,
-and a read-only `aekInMemory` that is `true`: a `CircleClient` made with
-`aekInMemory: true` is one. Without that, `new SyncEngine` throws
-`SyncConfigError`, since a key kept in storage would sit beside the records
-it seals.
+for each call and never keeps it. While the circle is locked, `sync` throws
+what the keyring throws, and so does each call that has a record to open or
+write: `get`, `save`, `remove`, `list`, `identity`, `exportAll` and
+`importAll`. The records open again once the device is unlocked. The keyring
+is anything that has `aek()` and `deriveKey(purpose)`, and a read-only
+`aekInMemory` that is `true`: a `CircleClient` made with `aekInMemory: true`
+is one. Without that, `new SyncEngine` throws `SyncConfigError`, since a key
+kept in storage would sit beside the records it seals.
 
 | What the store holds | |
 |---|---|

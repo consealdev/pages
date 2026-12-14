@@ -106,17 +106,17 @@ proven gone.
 - **Plaintext at rest, unless `sealAtRest`.** By default records are
   plaintext in the app's `RecordStore`, by design: queries, indexes and
   merges run on them, and encryption happens at the network boundary.
-  Anything that can read the app's storage reads the records.
-  With `sealAtRest` the engine seals each record's whole value in the store,
-  a collection's local-only fields included, under a key derived from the
-  AEK, with the record's collection and id as associated data, so a value
-  moved to another record doesn't open. It needs a keyring that holds the
-  AEK in memory only ([§4.5](/docs/security/circle/#45-what-it-relies-on)), derives the key for each call and never keeps
-  it, and opens a record into memory only while the client is unlocked: a
-  locked engine opens and writes no record. What the app's storage then
-  shows is the number of records in each collection, their ids and sizes,
-  their server versions and schema versions, and which wait for a sync or
-  for a delete to go out, but no value. A store
+  Anything that can read the app's storage reads the records. With
+  `sealAtRest` the engine seals each record's whole value in the store, a
+  collection's local-only fields included, under a key derived from the AEK,
+  with the record's collection and id as associated data, so a value moved
+  to another record doesn't open. It needs a keyring that holds the AEK in
+  memory only ([§4.5](/docs/security/circle/#45-what-it-relies-on)), derives the key for each call and never keeps it, and
+  opens a record into memory only while the client is unlocked: a locked
+  engine opens and writes no record. What the app's storage then shows is
+  the number of records in each collection, their ids and sizes, their
+  server versions, schema versions, rejection marks and write counts, and
+  which wait for a sync or for a delete to go out, but no value. A store
   that indexes inside a value finds the sealed value, so the app sorts and
   searches in memory. A script running in the page while the device is
   unlocked still reads the records through the engine ([§12.1](/docs/security/limits/#121-cross-site-scripting-xss)). A record
