@@ -182,9 +182,9 @@ while (!watching.signal.aborted) {
 ```
 
 Aborting the signal ends the wait, which throws the signal's reason, and
-the loop. A network failure, or a wait Dropbox doesn't answer within 4
-minutes, throws too: the loop waits 5 seconds and calls again. A sign-in
-to redo, a `SyncTransportError` with status 401, ends it.
+the loop. A sign-in to redo, a `SyncTransportError` with status 401, ends
+it too. On any other failure, such as a network failure or a wait Dropbox
+doesn't answer within 4 minutes, the loop waits 5 seconds and calls again.
 
 ## What an answer throws
 
