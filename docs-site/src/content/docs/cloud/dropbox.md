@@ -166,21 +166,25 @@ Dropbox adds. Sync once before the first call, then loop while the app is
 open:
 
 ```ts
+import { SyncTransportError } from '@consealdev/conseal/sync';
+
 const watching = new AbortController();   // abort it when the app closes
 await sync.sync();
-try {
-    for (;;) {
+while (!watching.signal.aborted) {
+    try {
         if (await syncTransport.waitForChange(watching.signal)) await sync.sync();
+    } catch (error) {
+        if (watching.signal.aborted) break;
+        if (error instanceof SyncTransportError && error.status === 401) throw error;
+        await new Promise(resolve => setTimeout(resolve, 5_000));
     }
-} catch (error) {
-    if (!watching.signal.aborted) throw error;
 }
 ```
 
-Aborting the signal ends the wait, which throws the signal's reason. A
-network failure, a wait Dropbox doesn't answer within 4 minutes, or a
-sign-in to redo, ends the loop by throwing too: catch the first two, and
-wait a little before the next call.
+Aborting the signal ends the wait, which throws the signal's reason, and
+the loop. A network failure, or a wait Dropbox doesn't answer within 4
+minutes, throws too: the loop waits 5 seconds and calls again. A sign-in
+to redo, a `SyncTransportError` with status 401, ends it.
 
 ## What an answer throws
 
