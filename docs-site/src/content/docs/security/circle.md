@@ -92,10 +92,11 @@ The circle routes are [`spec/circle.yaml`](https://github.com/consealdev/conseal
   a Secret Key, or the new device's private key.
 - **What it sees.** When devices join and are revoked, and how many there
   are. It doesn't see what their users call them: a device seals its name
-  and platform under the AEK, bound to its own id, and the join request
-  carries neither, so the approving device shows the code and when the
-  request came in. Each request's user agent still tells it what kind of
-  device sent it ([§11](/docs/security/server-knowledge/)).
+  and platform under the AEK, padded to one size so the size doesn't give
+  the name away, and bound to its own id. The join request carries
+  neither, so the approving device shows the code and when the request
+  came in. Each request's user agent still tells it what kind of device
+  sent it ([§11](/docs/security/server-knowledge/)).
 - **A substituted commitment.** The commitment is written once. A server that changes it, or lies about it from the
   start, can make every join fail. It can't make a device take a key of its own that way: the codes cover the
   commitment, so a lie shows as codes that differ, and the passphrase check decides which key a new device takes.

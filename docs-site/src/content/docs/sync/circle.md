@@ -71,12 +71,13 @@ const aek = await circle.aek();
 `deviceMeta` is what a device calls itself in the device list:
 `{ name?, platform? }`, a name of at most 256 characters and a platform of
 at most 64. `setup`, `recover` and `startJoin` throw `TypeError` past those
-limits, before anything is sent. The client seals it under the AEK before it
-is sent, so neither a server nor a Dropbox folder holds it in plain text,
-and opens it in `devices()`. A device whose sealed value doesn't open, such
-as one added without the AEK, lists with no name. `unlock` throws
-`WrongPassphraseError` when the passphrase doesn't open the key, and
-`DeviceNotRegisteredError` when the device has to join or recover instead.
+limits, before anything is sent. The client seals it under the AEK, padded
+to one size so its size doesn't give the name away, before it is sent, so
+neither a server nor a Dropbox folder holds it in plain text, and opens it
+in `devices()`. A device whose sealed value doesn't open, such as one added
+without the AEK, lists with no name. `unlock` throws `WrongPassphraseError`
+when the passphrase doesn't open the key, and `DeviceNotRegisteredError`
+when the device has to join or recover instead.
 
 ## Holding the AEK in memory only
 
