@@ -112,8 +112,9 @@ const sync = new SyncEngine<Notes>({ collections, transport: syncTransport, stor
 
 The constructors throw `TypeError` for a `folder` that isn't `''` or a
 path such as `/conseal`. `DropboxSyncTransport` throws `SyncConfigError`
-for two collection ids that differ only in case, since Dropbox's paths
-don't tell them apart. The sign-in helpers, `dropboxTokenSource` and
+for a collection id that starts with `_`, which marks the engine's own,
+and for two that differ only in case, since Dropbox's paths don't tell
+them apart. The sign-in helpers, `dropboxTokenSource` and
 `revokeDropboxToken` take a `fetch` in their options too.
 
 `dropboxTokenSource` takes the app key, `load`, which returns the tokens
@@ -139,6 +140,13 @@ A pull lists what changed since Dropbox's cursor, and downloads each
 record. A record file deleted in Dropbox, rather than through a delete in
 the app, is passed over, and a file edited by hand comes back as a record
 that doesn't open, which the engine reports and passes over.
+
+The keyring, which carries the user's [identity](/docs/sync/identity/),
+is a record like the others, in `sync/_keyring/`, which file browsers
+show before the app's collections. When its file is deleted, the next
+sync of a device that holds it writes it back. When a device that
+doesn't hold it syncs first, that device makes a new one, which every
+device then takes.
 
 The transport sizes a sync to Dropbox: a record's ciphertext up to about
 112 MB and a blob up to 150 MB, what one upload takes, and 100 records

@@ -102,16 +102,17 @@ registry doesn't name stays on the device: leaving it out is how an app keeps it
 
 | Field | |
 |---|---|
-| `id` | The collection's identity on the wire and in storage: an id the app assigns and never changes, such as `7f3a9c21`, never its name, so the server, its logs and its metrics never hold the app's vocabulary. 1 to 64 of `A-Z`, `a-z`, `0-9`, `_` and `-` |
+| `id` | The collection's identity on the wire and in storage: an id the app assigns and never changes, such as `7f3a9c21`, never its name, so the server, its logs and its metrics never hold the app's vocabulary. 1 to 64 of `A-Z`, `a-z`, `0-9`, `_` and `-`, not starting with `_` |
 | `schemaVersion` | The version of the record's shape, a whole number from 1, sealed into every record |
 | `merge` | The policy that combines a remote change with this device's copy, by name: `{ fn, args? }`. `lastWriteWins` when absent |
 | `localOnly` | Top-level fields that never leave the device, such as whether a file is downloaded here. They are kept from the local copy on a merge |
 | `immutable` | An append-only collection: records are created once, never changed or deleted, and never conflict. It names no merge policy |
 
-`keyring` is the engine's own, for the [identity](/docs/sync/identity/), so no collection takes it as its name or id.
-`defineCollections` and the engine's constructor throw `SyncConfigError` for an id that is invalid or repeated, a
-`schemaVersion` that isn't a whole number from 1, `schemaVersion` as a local-only field, an immutable collection that
-names a merge policy, and a merge policy that isn't registered.
+A leading `_` marks the engine's own collections, such as `_keyring` for the [identity](/docs/sync/identity/), so no
+collection's name or id starts with one. `defineCollections` and the engine's constructor throw `SyncConfigError` for an
+id that is invalid or repeated, a name or id that starts with `_`, a `schemaVersion` that isn't a whole number from 1,
+`schemaVersion` as a local-only field, an immutable collection that names a merge policy, and a merge policy that isn't
+registered.
 
 ## Merge policies
 

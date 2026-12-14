@@ -21,15 +21,20 @@ const signature = await sign(ecdsa.privateKey, data);
 Each pair is a `CryptoKeyPair`. Others seal a message to `ecdh.publicKey` with the core's
 [`sealMessage`](/docs/core/ecdh/), and check a signature with [`verify`](/docs/core/ecdsa/) and `ecdsa.publicKey`.
 
-- **It travels in the keyring,** a record in the contract's reserved `keyring` collection, sealed under the AEK like any
-  other. Every sync pulls it, so a device that joins the circle, or recovers it from the mnemonic, has it after its first
-  sync. On a device that doesn't hold it yet, `identity()` syncs first.
+- **It travels in the keyring,** a record in the contract's reserved `_keyring` collection, sealed under the AEK like
+  any other. Every sync pulls it, so a device that joins the circle, or recovers it from the mnemonic, has it after its
+  first sync. On a device that doesn't hold it yet, `identity()` syncs first.
 - **It is made once.** The first sync that finds no keyring on the server creates one. When two devices create one at once,
   the one whose push conflicts takes the other's, and `identity()` hands out only key pairs the server has taken.
+- **It is written back when lost.** Every sync pulls the keyring from the start, so when the server no longer has it,
+  as when its file was deleted from the user's Dropbox, a device that holds it sends it again in that same sync. When a
+  device that didn't hold it made a new one first, as one that joins or recovers before any device that holds it syncs,
+  this device takes that one instead.
 - **It is never exported.** Exports and backups leave the keyring out, and the private keys `identity()` returns can't be
   exported. On the device the keyring sits in the `RecordStore` in plaintext, like every record.
 - **It stays out of the app's view.** Sync events and the report's counts leave the keyring out. A keyring that didn't sync
-  is listed in `failed` as `keyring`.
+  is listed in `failed` as `_keyring`.
 
 `identity()` throws `KeyringError` when the keyring still isn't on the device after that sync: the sync didn't finish, or
-the server's keyring doesn't open under this circle's AEK. It also throws whatever `sync` throws.
+the server's keyring doesn't open under this circle's AEK. Once that keyring is gone from the server, as when its file is
+deleted, the next sync sends the device's own. It also throws whatever `sync` throws.
