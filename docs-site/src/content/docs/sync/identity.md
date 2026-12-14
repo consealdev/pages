@@ -36,4 +36,5 @@ Each pair is a `CryptoKeyPair`. Others seal a message to `ecdh.publicKey` with t
   is listed in `failed` as `_keyring`.
 
 `identity()` throws `KeyringError` when the keyring still isn't on the device after that sync: the sync didn't finish, or
-the server's keyring doesn't open under this circle's AEK. It also throws whatever `sync` throws.
+the server's keyring doesn't open under this circle's AEK. Once that keyring is gone from the server, as when its file is
+deleted, the next sync sends the device's own. It also throws whatever `sync` throws.
