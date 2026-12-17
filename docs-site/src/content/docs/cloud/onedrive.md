@@ -40,9 +40,12 @@ registrations*:
 
 The application (client) ID is all the browser needs. Neither it nor the
 redirect address is secret, and the app has no client secret. Microsoft's
-consent page calls an app whose publisher it hasn't verified *unverified*.
-Verifying a publisher is Microsoft's process, and takes a Microsoft AI
-Cloud Partner Program account.
+consent page marks an app whose publisher it hasn't verified as
+*unverified*. Publisher verification is Microsoft's process, with
+requirements of its own, and Microsoft says an app registered with a
+Microsoft account can't be verified. So the consent page may show the
+app as unverified: look at it with a test account before the app ships,
+and tell the users what they will see.
 
 ### The Content Security Policy
 
@@ -226,9 +229,10 @@ makes many, so a sync takes seconds.
 
 OneDrive's change notifications need a server, so
 `OneDriveSyncTransport.waitForChange` asks OneDrive what changed every 15
-seconds. It returns `true` once something under the app's records has
-changed, and `false` after 15 seconds with nothing. Sync once before the
-first call, then loop while the app is open:
+seconds. Each call waits the full 15 seconds, then returns `true` when
+something under the app's records changed since the call before, and
+`false` when nothing did. Sync once before the first call, then loop while
+the app is open:
 
 ```ts
 import { SyncTransportError } from '@consealdev/conseal/sync';
@@ -298,15 +302,18 @@ the app keeps the AEK in memory (`aekInMemory`) or has called `lock()`.
 Its refresh token ends 24 hours after its sign-in, and the access token it
 holds lasts an hour. A browser that still holds the user's Microsoft
 session can sign the app in again with one confirmation page and no
-password. Tell the user how to cut every sign-in the device has, in the
+password. Tell the user how to cut the sign-ins the device has, in the
 settings of their Microsoft account:
 
 1. Change the password first, if whoever holds the device may know it,
    so they can't sign in again during the steps below.
-2. Sign out everywhere, which ends the account's sessions in browsers and
-   apps, OneDrive's own app on a computer included: it reaches the whole
-   OneDrive with the account's own sign-in, and holds no token of the
-   app's. Microsoft says it takes up to 24 hours.
+2. Sign out everywhere, which Microsoft says ends the account's sessions
+   in "browsers, apps, and anywhere else" the account is used to sign in,
+   within 24 hours. Microsoft doesn't name OneDrive's own app there. That
+   app reaches the whole OneDrive, the app's folder included, with the
+   account's own sign-in and no token of the app's, so on a lost computer
+   it may stay signed in until it is unlinked there. No way to unlink it
+   from elsewhere was found in Microsoft's pages, and none was tested.
 3. Remove the app under the account's app permissions, which takes back
    the access the user gave it, on every device. An access token the
    device already holds works until it expires.
