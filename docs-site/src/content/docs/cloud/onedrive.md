@@ -43,9 +43,9 @@ redirect address is secret, and the app has no client secret. Microsoft's
 consent page marks an app whose publisher it hasn't verified as
 *unverified*. Publisher verification is Microsoft's process, with
 requirements of its own, and Microsoft says an app registered with a
-Microsoft account can't be verified. Check what the consent page shows
-the user, for an app that accepts personal accounts only, before the
-release.
+Microsoft account can't be verified. So the consent page may show the
+app as unverified: look at it with a test account before the app ships,
+and tell the users what they will see.
 
 ### The Content Security Policy
 
@@ -231,10 +231,8 @@ OneDrive's change notifications need a server, so
 `OneDriveSyncTransport.waitForChange` asks OneDrive what changed every 15
 seconds. Each call waits the full 15 seconds, then returns `true` when
 something under the app's records changed since the call before, and
-`false` when nothing did. A `true` can find nothing to pull, as when only a
-folder changed, so the sync that follows may do nothing, and the loop
-waits again. Sync once before the first call, then loop while the app is
-open:
+`false` when nothing did. Sync once before the first call, then loop while
+the app is open:
 
 ```ts
 import { SyncTransportError } from '@consealdev/conseal/sync';
@@ -312,8 +310,9 @@ settings of their Microsoft account:
 2. Sign out everywhere, which Microsoft says ends the account's sessions
    in "browsers, apps, and anywhere else" the account is used to sign in,
    within 24 hours. Microsoft doesn't name OneDrive's own app there, so on
-   a lost computer it may stay signed in, and only unlinking it on that
-   computer ends it. It reaches the whole OneDrive, the app's folder
+   a lost computer it may stay signed in until it is unlinked there,
+   which a user who no longer holds the computer can't do. That is not
+   from Microsoft's pages. It reaches the whole OneDrive, the app's folder
    included, with the account's own sign-in and no token of the app's.
 3. Remove the app under the account's app permissions, which takes back
    the access the user gave it, on every device. An access token the
