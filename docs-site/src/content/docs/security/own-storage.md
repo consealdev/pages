@@ -71,12 +71,12 @@ between it and the files:
   engine reports it unreadable and stops the record's writes
   (`unreadable_conflict`) until the file is deleted. A tombstone is plain
   text, so a file that reads `{"deletedAt": …}` is taken as a delete,
-  with no report: the devices that hold no unsent change drop the
-  record. When it is a sealed record, such as a genuine old record put
-  back, the devices merge it with their own. A merge that differs from
-  the old record is written above it, which deletes it. A merge that
-  equals it is taken as settled and nothing is written, so the old file
-  stays until the record's next write.
+  with no report: with the built-in merge policy, the devices that hold
+  no unsent change drop the record. When it is a sealed record, such as
+  a genuine old record put back, the devices merge it with their own. A
+  merge that differs from the old record is written above it, which
+  deletes it. A merge that equals it is taken as settled and nothing is
+  written, so the old file stays until the record's next write.
 
 ## 10.3 What the devices keep instead of a server
 
