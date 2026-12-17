@@ -40,9 +40,12 @@ registrations*:
 
 The application (client) ID is all the browser needs. Neither it nor the
 redirect address is secret, and the app has no client secret. Microsoft's
-consent page calls an app whose publisher it hasn't verified *unverified*.
-Verifying a publisher is Microsoft's process, and takes a Microsoft AI
-Cloud Partner Program account.
+consent page marks an app whose publisher it hasn't verified as
+*unverified*. Publisher verification is Microsoft's process, with
+requirements of its own, and Microsoft says an app registered with a
+Microsoft account can't be verified. Check what the consent page shows
+the user, for an app that accepts personal accounts only, before the
+release.
 
 ### The Content Security Policy
 
@@ -226,9 +229,12 @@ makes many, so a sync takes seconds.
 
 OneDrive's change notifications need a server, so
 `OneDriveSyncTransport.waitForChange` asks OneDrive what changed every 15
-seconds. It returns `true` once something under the app's records has
-changed, and `false` after 15 seconds with nothing. Sync once before the
-first call, then loop while the app is open:
+seconds. Each call waits the full 15 seconds, then returns `true` when
+something under the app's records changed since the call before, and
+`false` when nothing did. A `true` can find nothing to pull, as when only a
+folder changed, so the sync that follows may do nothing, and the loop
+waits again. Sync once before the first call, then loop while the app is
+open:
 
 ```ts
 import { SyncTransportError } from '@consealdev/conseal/sync';
@@ -303,10 +309,12 @@ settings of their Microsoft account:
 
 1. Change the password first, if whoever holds the device may know it,
    so they can't sign in again during the steps below.
-2. Sign out everywhere, which ends the account's sessions in browsers and
-   apps, OneDrive's own app on a computer included: it reaches the whole
-   OneDrive with the account's own sign-in, and holds no token of the
-   app's. Microsoft says it takes up to 24 hours.
+2. Sign out everywhere, which Microsoft says ends the account's sessions
+   in "browsers, apps, and anywhere else" the account is used to sign in,
+   within 24 hours. Microsoft doesn't name OneDrive's own app there, so on
+   a lost computer it may stay signed in, and only unlinking it on that
+   computer ends it. It reaches the whole OneDrive, the app's folder
+   included, with the account's own sign-in and no token of the app's.
 3. Remove the app under the account's app permissions, which takes back
    the access the user gave it, on every device. An access token the
    device already holds works until it expires.
