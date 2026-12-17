@@ -52,7 +52,7 @@ twice. The bucket's CORS rules have to let the app's origin `PUT` and `GET`.
 Every sync request names this device in the `Conseal-Device-Id` header,
 and so does each circle request only a member makes: listing the
 devices, revoking one, listing the join requests, and approving or
-denying one. `FetchSyncTransport` reads the id from its `circle`, and
+denying one, rotating the key, and reading its history. `FetchSyncTransport` reads the id from its `circle`, and
 `FetchCircleTransport` sends the one `CircleClient` passes. A device with
 no id yet throws `DeviceNotRegisteredError` and sends nothing.
 

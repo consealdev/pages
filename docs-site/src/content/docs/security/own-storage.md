@@ -85,9 +85,29 @@ user's sign-in ([§4.4](/docs/security/circle/#44-what-the-server-holds-and-refu
 the devices and the files, so each device keeps them through the
 transport:
 
-- **The commitment is written once.** Setup writes
-  `circle/commitment.json` only when no such file exists, and a second
-  setup gets `circle_exists`.
+- **The commitment changes only by a rotation.** Setup writes
+  `circle/commitment.json`, with generation 0, only when no such file
+  exists, and a second setup gets `circle_exists`. A rotation ([§4.7](/docs/security/circle/#47-rotating-the-key))
+  takes the commitment before it changes a device's file or a join, so
+  only one of two rotations that start together lands, and the other gets
+  `stale_rotation`. On Dropbox it writes `circle/commitment.json` over,
+  naming the version it read. On OneDrive it adds
+  `circle/commitment.<generation>.json`, which OneDrive creates only when
+  no such file exists, and the commitment is the file of the highest
+  generation; the earlier files stay, so a rotation that is late can't
+  make the file of a generation again.
+- **A rotation writes the history before it takes the commitment.** The
+  history is `circle/history/<commitment>.json`, named for the
+  commitment of the AEK it is sealed under, in lowercase hex of its 32
+  bytes, so each rotation has a file of its own: one that doesn't take
+  writes over nothing the circle uses.
+  Once the commitment is taken, the rotation writes the caller's own
+  device file, then deletes the other devices' files, the waiting joins
+  and the earlier history files, in that order, so a rotation that stops
+  part way leaves the circle with a commitment and a history that match,
+  and the same rotation sent again finishes it. A revoked device can't be
+  refused by the files, but loses its own, so the devices that were
+  revoked join again.
 - **A join expires five minutes after the storage received it.** A
   request's receipt time is the time Dropbox or OneDrive recorded for
   its file, which the joining device doesn't set, and `authorizeJoin`
@@ -105,6 +125,12 @@ transport:
   rewritten later redirects nothing.
 - **The last device stays.** Revoking refuses the circle's last device
   with `last_device`.
+- **Nothing checks a rotation's proof.** The files keep no verifier, and
+  whoever has the storage login can write the commitment and the history
+  directly, a revoked device included, so a rotation there needs no proof
+  that passes. Someone with the login can already delete the circle's
+  files, so this adds no reach; it is why the proof protects the server's
+  circle and not the storage's.
 
 These rules hold among the user's own devices. Anyone with the storage
 login, a revoked device included, can write the files directly and break
@@ -126,7 +152,8 @@ version writes to a number that is free again. After each write the
 transport lists the record's folder: a newer version means the write is
 stale, so it deletes its own file and answers with the conflict. The
 circle's files are written the same way, except a device's own file,
-which only that device replaces.
+which only that device replaces, and a history file, which only the
+rotation that names it writes.
 
 ## 10.4 A revoked device
 
@@ -191,9 +218,12 @@ device. In the Microsoft account's settings, the user:
 
 Then the app is signed in again on the devices kept.
 
-The revoked device still holds the AEK and what it pulled before. Making
-it unable to read new records needs AEK rotation, which this version
-doesn't define ([§4.6](/docs/security/circle/#46-what-it-doesnt-do)).
+The revoked device still holds the AEK and what it pulled before. A
+rotation ([§4.7](/docs/security/circle/#47-rotating-the-key)) makes it unable to read what is written after it, with
+the sign-ins above cut or not: it holds no new AEK, and the history is
+sealed under it. While it has a sign-in, it can still read what it could
+already open, and write records under an AEK it holds, which the kept
+devices open like any sealed before the rotation.
 
 ## 10.5 The sign-in
 

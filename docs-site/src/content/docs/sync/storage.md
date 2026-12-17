@@ -34,19 +34,23 @@ its `circle`.
 
 ## CircleTransport
 
-A `CircleTransport` has one method for each circle route: create the circle, read the commitment, store and read a
-device's wrapped AEK, post and poll a join request, approve or deny it, list and revoke devices. Every value it moves is
-already encoded for JSON. Every method acts for the signed-in user, and throws for an answer that isn't a success, except
+A `CircleTransport` has one method for each circle route: create the circle,
+read the commitment, store and read a device's wrapped AEK, post and poll a
+join request, approve or deny it, list and revoke devices, rotate the key and
+read its history. Every value it moves is already encoded for JSON. Every
+method acts for the signed-in user, and throws for an answer that isn't a success, except
 where it returns `undefined`.
 
-The five methods only a member calls take `callerId`, this device's id,
+The seven methods only a member calls take `callerId`, this device's id,
 which `CircleClient` passes. A server checks that the device is in the
 circle and not revoked. A transport with no server to check it, such as
-the Dropbox and OneDrive ones, can leave the parameter out.
+the Dropbox and OneDrive ones, can leave the parameter out of the
+other five. `rotateCircle` and `getHistory` need it there too: they read
+the caller's own device file, and refuse a device that has none.
 
 | Method | Route |
 |---|---|
-| `createCircle(circle)` | `POST /`: registers the founding device and the AEK commitment |
+| `createCircle(circle)` | `POST /`: registers the founding device, the AEK commitment and the rotation verifier |
 | `getCommitment()` | `GET /`: the commitment, or `undefined` when the account has no circle |
 | `getWrappedAek(deviceId)` | `GET /devices/{deviceId}/wrapped-aek`: or `undefined` when the server doesn't know the device or it was revoked |
 | `saveWrappedAek(deviceId, wrappedAek, sealedMeta, challengeId?)` | `PUT /devices/{deviceId}/wrapped-aek`. `sealedMeta` is the device's name and platform, sealed under the AEK; `undefined` keeps the one stored. `challengeId` is set when the device joined through the ceremony, and absent after a recovery |
@@ -57,11 +61,13 @@ the Dropbox and OneDrive ones, can leave the parameter out.
 | `denyJoin(challengeId, callerId)` | `POST /joins/{challengeId}/deny` |
 | `listDevices(callerId)` | `GET /devices`: each device with its `sealedMeta` as stored, which `CircleClient` opens |
 | `revokeDevice(deviceId, callerId)` | `DELETE /devices/{deviceId}` |
+| `rotateCircle(rotation, callerId)` | `POST /rotation`: the proof that this device holds the current AEK, the new commitment, generation and verifier, this device's new wrapped AEK and sealed name, and the history of earlier AEKs sealed under the new one. It revokes every other device. A server checks, in this order, that the caller is in the circle, `409 stale_rotation` when the generation isn't the circle's plus one, and `403 invalid_rotation_proof` when the proof isn't the one the circle's verifier is the hash of |
+| `getHistory(callerId)` | `GET /history`: the circle's generation and the sealed history, which is `undefined` for a circle never rotated |
 
 Each `callerId` goes in the request's `Conseal-Device-Id` header.
 
-The commitment is the SHA-256 of the raw AEK, in base64. It is written once: a server that lets it change allows key
-substitution.
+The commitment is the SHA-256 of the raw AEK, in base64. It changes only by a rotation: a server that lets it change in
+any other way allows key substitution.
 
 ## RecordStore
 
@@ -122,6 +128,13 @@ is anything that has `aek()` and `deriveKey(purpose)`, and a read-only
 is one. Without that, `new SyncEngine` throws `SyncConfigError`, since a key
 kept in storage would sit beside the records it seals.
 
+A keyring with `pastAeks()` and `deriveKeys(purpose)`, as a `CircleClient` has,
+lets the engine open what it sealed before a [rotation of the circle's
+key](/docs/sync/circle/#rotating-the-key): it opens under each key in turn and
+seals under the first. A keyring without them knows only its current AEK. The
+[identity's](/docs/sync/identity/) keyring for a generation opens under that
+generation's AEK alone.
+
 | What the store holds | |
 |---|---|
 | Sealed | The value of every record, the [keyring](/docs/sync/identity/) and the keys of waiting blobs among them |
@@ -153,5 +166,8 @@ A `CircleStore` keeps what a device holds for the circle, in values that survive
 | `wrappedAek` | Its wrapped AEK, encoded |
 | `aekCommitment` | The circle's AEK commitment, base64, as this device took it with the AEK. Its join codes cover it |
 | `aek` | The unlocked AEK, a non-extractable `CryptoKey`, while the device is unlocked |
+| `generation` | How many times the circle's AEK was replaced when this device took the one it holds; 0 for a circle never rotated |
+| `sealedHistory` | The AEKs the circle held before this one, sealed under it, encoded; absent for generation 0 |
+| `pastAeks` | Those AEKs as non-extractable `CryptoKey`s, newest first, while the device is unlocked |
 
 It has `get(key)`, `put(key, value)` and `delete(key)`.

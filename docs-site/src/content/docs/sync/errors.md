@@ -17,6 +17,8 @@ when it is locked. Show them in the app's own words.
 | `LockedError` | The AEK was asked for while the circle is locked on this device |
 | `CommitmentMismatchError` | A key doesn't match the commitment the account published when the circle was created, or the account has no circle to join or recover |
 | `UnverifiedKeyError` | A join's AEK can't be shown to come from a device that knows the passphrase: the approval has no passphrase check, or its check vouches for another key. A dishonest server answering the join itself looks like this |
+| `KeyHistoryError` | The circle's key history doesn't open under the circle's AEK, isn't shaped as the contract says, or doesn't match the circle's generation: it was altered or held back |
+| `RotationStateError` | A rotation was asked to confirm after it was confirmed or cancelled |
 | `JoinExpiredError` | A join request is older than the ceremony allows |
 | `JoinStateError` | A join session was asked for something its state doesn't allow, such as finishing a join that isn't `authorized` |
 
@@ -37,7 +39,7 @@ when it is locked. Show them in the app's own words.
 
 | Error | Thrown when |
 |---|---|
-| `SyncTransportError` | The server answered with an error status. It has `status`, the body's contract `code` when there is one, and `retryAfter`, the `Retry-After` header in seconds. A `401` means the user has to sign in. A `403` with `device_revoked` or `unknown_device` means the device is out of the circle, and has to join or recover |
+| `SyncTransportError` | The server answered with an error status. It has `status`, the body's contract `code` when there is one, and `retryAfter`, the `Retry-After` header in seconds. A `401` means the user has to sign in. A `403` with `device_revoked` or `unknown_device` means the device is out of the circle, and has to join or recover. A `409` with `stale_rotation` means another device rotated the circle's key first. A `403` with `invalid_rotation_proof` means the device that rotated it doesn't hold the circle's current AEK |
 | `SyncProtocolError` | The server answered in a way the contract doesn't allow, such as results that don't match the items pushed, or a success whose body isn't JSON |
 
 `sync()` throws a `SyncTransportError` with status 401 when the user isn't
