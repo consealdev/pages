@@ -99,9 +99,10 @@ The circle routes are [`spec/circle.yaml`](https://github.com/consealdev/conseal
   sent it ([§11](/docs/security/server-knowledge/)). Each sync request, and each request to a circle route
   only a member calls, names its device, so it also sees which device
   makes each one.
-- **A substituted commitment.** The commitment is written once. A server that changes it, or lies about it from the
-  start, can make every join fail. It can't make a device take a key of its own that way: the codes cover the
-  commitment, so a lie shows as codes that differ, and the passphrase check decides which key a new device takes.
+- **A substituted commitment.** The commitment changes only by a rotation ([§4.7](/docs/security/circle/#47-rotating-the-key)). A server that changes it otherwise,
+  or lies about it from the start, can make every join fail. It can't make a device take a key of its own that way:
+  the codes cover the commitment, so a lie shows as codes that differ, and the passphrase check decides which key a
+  new device takes.
 - **A replayed join.** A join request is used once and expires by the server's clock, so an old approval can't
   complete a later join. A dishonest server can keep a request open longer; approving it still needs the code
   comparison.
@@ -128,7 +129,7 @@ The circle routes are [`spec/circle.yaml`](https://github.com/consealdev/conseal
   syncing, and managing the circle, revoking the user's other devices
   included, for as long as the device's sign-in lasts. A blob URL
   presigned before the revoke works until it expires. The device keeps
-  the AEK it held ([§4.6](/docs/security/circle/#46-what-it-doesnt-do)).
+  the AEK it held ([§4.6](/docs/security/circle/#46-what-it-doesnt-do)); a rotation makes it the older one ([§4.7](/docs/security/circle/#47-rotating-the-key)).
 
 ## 4.5 What it relies on
 
@@ -158,9 +159,58 @@ The circle routes are [`spec/circle.yaml`](https://github.com/consealdev/conseal
 
 ## 4.6 What it doesn't do
 
-- **Rotate keys.** A revoked device that follows the contract stops syncing
-  ([§4.4](/docs/security/circle/#44-what-the-server-holds-and-refuses)) but keeps the AEK it held, and can open everything sealed under it.
-  Making a revoked device unable to read new data needs AEK rotation, which
-  this version doesn't define. On the user's own storage it doesn't even
-  stop syncing until every sign-in it has there is cut ([§10.4](/docs/security/own-storage/#104-a-revoked-device)).
+- **Take the AEK back from a revoked device.** A revoked device that follows the contract stops syncing
+  ([§4.4](/docs/security/circle/#44-what-the-server-holds-and-refuses)) but keeps the AEK it held, and can open everything sealed under it. A rotation ([§4.7](/docs/security/circle/#47-rotating-the-key)) makes it unable to
+  read what is written after it. On the user's own storage a revoked device doesn't even stop syncing until every
+  sign-in it has there is cut ([§10.4](/docs/security/own-storage/#104-a-revoked-device)).
 - **Guarantee availability.** The server can refuse, deny or expire any join, and withhold the device list.
+
+## 4.7 Rotating the key
+
+A device of the circle can replace the circle's AEK, with or without revoking a device. The new AEK comes from new
+words, the other devices take it through the join ceremony, and what is written from then on is sealed under it. A
+revoked device holds none of that: it keeps what it held, and reads nothing sealed under the new AEK.
+
+The steps. The rotating device makes a new mnemonic and derives the AEK from it as setup does, and shows the words
+once. Nothing is written until the user confirms they are written down. It then seals the AEKs it holds under the new
+one (the history), wraps the new AEK under its own passphrase and Secret Key, and posts the rotation: the new
+commitment, its wrapped AEK, its sealed name and the history. The server replaces them together, and revokes every
+other device; on the user's own storage the device writes them in the order of [§10.3](/docs/security/own-storage/#103-what-the-devices-keep-instead-of-a-server). Each of those joins again as a
+new device, and reads the history once it holds the new AEK.
+
+What it enforces:
+
+- **The words are the circle's way back.** The new AEK is the one the new words derive, so `recover` with them
+  works. `recover` checks the key it derives against the commitment, which is now the new AEK's, so the earlier words
+  are refused with `CommitmentMismatchError` and a leaked set of them opens nothing written after the rotation. A
+  rotation the user doesn't confirm writes nothing.
+- **The history is sealed under the new AEK.** A revoked device holds only the AEKs before it, so it can't open the
+  history, and the server can't either. A device that holds the new AEK opens a record, a name or a keyring with it,
+  and with the older AEKs in turn when it doesn't open: the first key that opens it is the one that sealed it. A new
+  write always uses the newest.
+- **The other devices come back only through the ceremony.** A rotation notice that the old AEK alone vouches for
+  would let whoever holds the old AEK and the storage login, such as a stolen device, hand the kept devices an AEK of
+  their own. There is none: each kept device is revoked and joins again, and the AEK it takes comes from a device
+  that holds the new one, once the user has confirmed the codes ([§4.1](/docs/security/circle/#41-what-the-core-enforces)). The codes cover the new commitment and the
+  passphrase check vouches for the sealed AEK ([§4.2](/docs/security/circle/#42-what-circleclient-adds)), so a forged AEK shows as codes that differ and fails the check.
+- **One rotation per generation.** A rotation names the generation it makes, the stored one plus one, and the server
+  refuses any other (`stale_rotation`), so two rotations that start together can't both land.
+- **The identity follows.** The keyring is made again for the new generation ([§7.1](/docs/security/identity/#71-what-syncengine-enforces)).
+
+What it relies on:
+
+- **The user writing the words down.** The app shows them once and asks for the confirmation. A user who confirms and
+  loses the paper has the circle's devices and nothing else, as after setup ([§12.6](/docs/security/limits/#126-losing-the-secret-key-and-the-mnemonic)).
+- **The user comparing the codes** on each device that joins again, as for any join ([§4.5](/docs/security/circle/#45-what-it-relies-on)).
+
+What it doesn't do:
+
+- **Take back what a revoked device holds.** It keeps every AEK it held and every record it pulled, and they open as
+  before. A rotation protects what is written after it. A record is sealed under the new AEK when it is next written,
+  so a record that isn't written again stays under its old AEK in the storage, open to the device that holds it.
+- **Stop a revoked device writing.** On the user's own storage it can still write records sealed under an AEK it
+  holds, while it has a sign-in there ([§10.4](/docs/security/own-storage/#104-a-revoked-device)). The kept devices open them as they open any record sealed before the
+  rotation. A server refuses the device ([§4.4](/docs/security/circle/#44-what-the-server-holds-and-refuses)).
+- **Rotate the channels' keys.** A channel's AEK is shared with the channel's members, so a fresh one is a new channel
+  with new invites ([§5.3](/docs/security/channels/#53-what-it-relies-on)). The kept devices still open their copies, which the circle's AEK wraps, through the history,
+  and a revoked device keeps the channel keys it held.

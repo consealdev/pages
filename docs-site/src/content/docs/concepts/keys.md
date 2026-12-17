@@ -15,7 +15,8 @@ keys, salts and public keys.
 | Secret Key | 16 random bytes, a second factor combined with the passphrase. Kept on the device, with an offline copy. |
 | Wrapped key | The account key encrypted under the passphrase and the Secret Key. The server stores it, and it is useless without them. |
 | Recovery phrase | 24 BIP-39 words. The account key is derived from it, so it can always be recovered. Shown once, never stored. |
-| Commitment | A hash of the account key, published when the circle is created, so a joining device can detect a substituted key. |
+| Commitment | A hash of the account key, published when the circle is created, so a joining device can detect a substituted key. A rotation replaces it. |
+| Key history | The account keys the circle held before the current one, sealed under it, so what they sealed still opens after a rotation. |
 
 ## Where each key is covered
 
@@ -27,6 +28,8 @@ keys, salts and public keys.
 - The [recovery phrase](/docs/core/mnemonic/) derives the account key, so losing the passphrase and the wrapped key
   doesn't lose the data.
 - The [commitment](/docs/core/circle/) is made when the circle is created, and checked when a device joins.
+- A device that is lost is dealt with by [rotating the account key](/docs/sync/circle/#rotating-the-key): new words, a
+  new commitment, and every other device joining again.
 
 The [glossary](/docs/concepts/glossary/) has each term, and the [threat model](/docs/security/keys/) says what the
 wrapping protects against.

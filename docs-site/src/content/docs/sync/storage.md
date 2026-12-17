@@ -35,11 +35,12 @@ its `circle`.
 ## CircleTransport
 
 A `CircleTransport` has one method for each circle route: create the circle, read the commitment, store and read a
-device's wrapped AEK, post and poll a join request, approve or deny it, list and revoke devices. Every value it moves is
+device's wrapped AEK, post and poll a join request, approve or deny it, list and revoke devices, rotate the key and read
+its history. Every value it moves is
 already encoded for JSON. Every method acts for the signed-in user, and throws for an answer that isn't a success, except
 where it returns `undefined`.
 
-The five methods only a member calls take `callerId`, this device's id,
+The seven methods only a member calls take `callerId`, this device's id,
 which `CircleClient` passes. A server checks that the device is in the
 circle and not revoked. A transport with no server to check it, such as
 the Dropbox and OneDrive ones, can leave the parameter out.
@@ -57,11 +58,13 @@ the Dropbox and OneDrive ones, can leave the parameter out.
 | `denyJoin(challengeId, callerId)` | `POST /joins/{challengeId}/deny` |
 | `listDevices(callerId)` | `GET /devices`: each device with its `sealedMeta` as stored, which `CircleClient` opens |
 | `revokeDevice(deviceId, callerId)` | `DELETE /devices/{deviceId}` |
+| `rotateCircle(rotation, callerId)` | `POST /rotation`: the new commitment and generation, this device's new wrapped AEK and sealed name, and the history of earlier AEKs sealed under the new one. It revokes every other device. `409 stale_rotation` when the generation isn't the circle's plus one |
+| `getHistory(callerId)` | `GET /history`: the circle's generation and the sealed history, which is `undefined` for a circle never rotated |
 
 Each `callerId` goes in the request's `Conseal-Device-Id` header.
 
-The commitment is the SHA-256 of the raw AEK, in base64. It is written once: a server that lets it change allows key
-substitution.
+The commitment is the SHA-256 of the raw AEK, in base64. It changes only by a rotation: a server that lets it change in
+any other way allows key substitution.
 
 ## RecordStore
 
@@ -119,7 +122,9 @@ write: `get`, `save`, `remove`, `list`, `identity`, `exportAll` and
 `importAll`. The records open again once the device is unlocked. The keyring
 is anything that has `aek()` and `deriveKey(purpose)`, and a read-only
 `aekInMemory` that is `true`: a `CircleClient` made with `aekInMemory: true`
-is one. Without that, `new SyncEngine` throws `SyncConfigError`, since a key
+is one. A keyring with `pastAeks()` and `deriveKeys(purpose)`, as a `CircleClient` has, lets the engine open what it
+sealed before a [rotation of the circle's key](/docs/sync/circle/#rotating-the-key): it opens under each key in turn
+and seals under the first. Without that, `new SyncEngine` throws `SyncConfigError`, since a key
 kept in storage would sit beside the records it seals.
 
 | What the store holds | |

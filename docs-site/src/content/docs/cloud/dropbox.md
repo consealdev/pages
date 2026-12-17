@@ -133,7 +133,8 @@ its place.
 ```
 sync/<collectionId>/<recordId>.json       a sealed record, or a tombstone
 sync/<collectionId>/<recordId>/<blobId>   a sealed blob
-circle/commitment.json                    the AEK commitment, written once
+circle/commitment.json                    the AEK commitment and the circle's generation
+circle/history/<commitment>.json          the earlier AEKs, sealed under the AEK with that commitment
 circle/devices/<deviceId>.json            a device's wrapped AEK, and its name and platform sealed
 circle/joins/<challengeId>.json           a join request, then its answer
 ```
@@ -222,6 +223,12 @@ device's sign-in at once.
 There is no server to keep the circle's rules, so each device keeps them,
 and anyone with the user's Dropbox login can break them, though not open
 anything.
+
+A rotation of the circle's key claims the commitment first, by writing `circle/commitment.json` over the version it read,
+so one of two rotations that start together gets `stale_rotation`. It writes the history in a file named from the new
+commitment, so an attempt that doesn't take writes over nothing the circle uses, then its own device file, and then
+deletes the other devices' files, the waiting joins and the earlier history. A rotation sent again after it stopped part
+way finishes it. A device whose file is deleted joins again through the ceremony.
 
 Revoking a device deletes its file in `circle/devices/` and nothing
 more: the device keeps every sign-in it has on Dropbox, and opens new

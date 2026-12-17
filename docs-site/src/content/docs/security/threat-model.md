@@ -47,7 +47,8 @@ It has four layers, one per entry point of `@consealdev/conseal`:
 | **AEK commitment** | SHA-256 of the AEK | The server, or the user's own storage |
 | **Secret Key (SK)** | A 128-bit second factor for wrapping the AEK | The device only, such as `localStorage` or a `CircleStore` |
 | **Passphrase** | The user's chosen credential, combined with the SK in PBKDF2 | The user's memory |
-| **BIP-39 mnemonic** | 24 words the AEK is derived from, kept as an offline backup | The user's written record only |
+| **BIP-39 mnemonic** | 24 words the AEK is derived from, kept as an offline backup. A rotation makes new words, and the newest are the ones that recover the circle | The user's written record only |
+| **Key history** | The AEKs the circle held before its current one, sealed under it (AES-GCM, bound to `conseal-history:v1`) | The server, or the user's own storage, and each device keeps a copy |
 | **DEK** (Data Encryption Key) | A fresh AES-256-GCM key per record write and per blob, sealed under the AEK | Beside its ciphertext |
 | **Plaintext** | The app's data before sealing | JavaScript memory, and with sync, the app's `RecordStore` ([§6](/docs/security/sync/)), unless the engine seals it there |
 | **Ciphertext** | AES-256-GCM sealed records and blobs | The server and its object storage, or the user's own storage |

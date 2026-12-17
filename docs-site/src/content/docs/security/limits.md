@@ -81,7 +81,8 @@ a recovery step during setup.
 
 ## 12.7 Exposing the mnemonic
 
-**Threat:** the 24 words are a complete export of the AEK. Whoever has them can rebuild the AEK and open everything.
+**Threat:** the 24 words are a complete export of the AEK. Whoever has them can rebuild the AEK and open everything
+sealed under it. A rotation ([§4.7](/docs/security/circle/#47-rotating-the-key)) makes new words, and the earlier ones open nothing written after it.
 
 **Conseal's position:** the mnemonic is for offline backup: on paper, or in a password manager. It should never travel
 unencrypted or show without the user asking.

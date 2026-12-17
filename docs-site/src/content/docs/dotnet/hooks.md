@@ -29,7 +29,7 @@ public sealed class MyCircleNotifications : IConsealSyncHooks
 | Hook | When |
 |---|---|
 | `OnDeviceJoinedAsync` | A device joined the user's circle. `kind` says how: `Founding` when it created the circle, `Ceremony` when a trusted device approved its request, and `Recovery` when it saved a wrapped AEK without a join request. The server can't tell a recovery from someone with the user's sign-in adding a device, so tell the user |
-| `OnDeviceRevokedAsync` | A device was revoked |
+| `OnDeviceRevokedAsync` | A device was revoked, by a revoke or by a rotation of the circle's key, which calls it once for each device it revokes |
 | `OnRevokedDeviceContactAsync` | A request named a revoked device: it asked for its wrapped AEK, saved one, asked to join again, or named itself in `Conseal-Device-Id` to sync or to manage the circle. The server refuses it, and the device still holds the AEK it had. A revoked device that keeps syncing calls it on every request, so tell the user once |
 
 Each hook runs after its change is stored, or its refusal decided. A hook

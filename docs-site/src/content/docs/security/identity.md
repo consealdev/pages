@@ -18,6 +18,12 @@ being able to open it.
 - **One identity, made once.** A sync creates the keyring only when it finds none on the server and none on the device,
   and pushes it under the contract's fixed id with no base version. Two devices that create one at once push the same
   record, so one push conflicts, and that device takes the other's keyring in place of its own.
+- **One identity for each generation.** The keyring is a record for each generation of the circle's AEK, and its id
+  comes from the generation: the fixed id for generation 0, and the generation in hex in the id's last group after
+  that. After a rotation, the first sync of a device that holds the new AEK creates the new generation's keyring, with
+  new key pairs sealed under the new AEK, by the rule above: no base version, and the device whose push conflicts takes
+  the other's. The earlier keyrings stay on the server and open through the history, so `identity` returns the newest
+  pairs, and the older ones for messages sealed to an older public key.
 - **Written back when the server loses it.** Every sync pulls the keyring
   from the start, so a device that holds it sees when the server no longer
   does, as when its file was deleted from the user's Dropbox or OneDrive,
@@ -61,7 +67,9 @@ being able to open it.
 
 ## 7.3 What it doesn't do
 
-- **Rotate the identity.** A revoked device keeps it, as it keeps the AEK.
+- **Take the identity back from a revoked device.** It keeps the pairs it held, as it keeps the AEK. A rotation makes a
+  new identity ([§7.1](/docs/security/identity/#71-what-syncengine-enforces)), so what is sealed to the new public keys is closed to it. It still opens what is sealed to the
+  older public keys, and signs as them, until the app's other users take the new ones: who learns them is the app's.
 - **Vouch for the public keys.** Where others find the user's public keys, and how they know the keys are the user's,
   is the app's.
 - **Hide that it exists.** The server learns that the user has an identity, and when it was made: the record's write is

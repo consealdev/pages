@@ -1,6 +1,6 @@
 ---
 title: The circle client
-description: "CircleClient sets up the circle, unlocks a device, joins and approves devices, recovers from the mnemonic and revokes devices, over the app's transport."
+description: "CircleClient sets up the circle, unlocks a device, joins and approves devices, recovers from the mnemonic, revokes devices and rotates the key, over the app's transport."
 sidebar:
     order: 2
 ---
@@ -62,13 +62,17 @@ const aek = await circle.aek();
 | `lock()` | Forgets the unlocked AEK. The device keeps its keys and unlocks again with its passphrase |
 | `aek()` | The AEK, for sealing the user's data. Throws `LockedError` until the device is unlocked |
 | `deriveKey(purpose, options?)` | A key of the app's own, derived from the AEK, [below](#keys-of-the-apps-own) |
+| `deriveKeys(purpose, options?)` | The keys `deriveKey` gives for each AEK the circle has held, the current one's first, [below](#keys-of-the-apps-own) |
+| `generation()` | How many times the circle's AEK was replaced: 0 for a circle never rotated |
+| `pastAeks()` | The AEKs the circle held before its current one, newest first, as non-extractable keys. Throws `LockedError` until the device is unlocked |
+| `startRotation(passphrase)` | Starts replacing the circle's AEK. Returns a [`PendingRotation`](#rotating-the-key) with the 24 new words |
 | `recover(mnemonic, newPassphrase, options?)` | Recovers the circle on this device from the mnemonic, [below](#recovering) |
 | `startJoin(deviceMeta?)` | Starts joining an existing circle from this device. Returns a [`JoinSession`](#joining-a-device) |
 | `pendingJoins()` | The join requests waiting for this device, each with its `verificationCode` |
 | `approveJoin(join, passphrase, true)` | Approves a request, once the user has confirmed that the codes match |
 | `denyJoin(challengeId)` | Denies a request |
 | `devices()` | The circle's devices, each with `deviceId`, `name`, `platform` and `registeredAt` when they are known, and `current` on this one. Throws `LockedError` until the device is unlocked |
-| `revokeDevice(deviceId)` | Revokes a device: the server refuses it from then on, so a device that follows the contract stops syncing. It keeps the AEK it already holds, so revoking isn't taking the key back. Someone holding the device can edit its requests to name another device, and go on until its sign-in ends ([security](/docs/security/circle/#44-what-the-server-holds-and-refuses)). On the user's own Dropbox or OneDrive a revoked device goes on syncing until every sign-in it has there is cut ([Dropbox](/docs/cloud/dropbox/#security), [OneDrive](/docs/cloud/onedrive/#security)) |
+| `revokeDevice(deviceId)` | Revokes a device: the server refuses it from then on, so a device that follows the contract stops syncing. It keeps the AEK it already holds, so revoking isn't taking the key back: [rotating the key](#rotating-the-key) is. Someone holding the device can edit its requests to name another device, and go on until its sign-in ends ([security](/docs/security/circle/#44-what-the-server-holds-and-refuses)). On the user's own Dropbox or OneDrive a revoked device goes on syncing until every sign-in it has there is cut ([Dropbox](/docs/cloud/dropbox/#security), [OneDrive](/docs/cloud/onedrive/#security)) |
 
 `deviceMeta` is what a device calls itself in the device list:
 `{ name?, platform? }`, a name of at most 256 characters and a platform of
@@ -135,6 +139,11 @@ can be read: without it, a script running in the page could take a key that
 still works after `lock()`. Without `passphrase`, a locked client throws
 `LockedError`, and `extractable`, or a client that keeps the AEK in the
 store, throws `TypeError`.
+
+After a [rotation](#rotating-the-key), what the app sealed under a derived key opens only with the key of the AEK that
+was current then. `deriveKeys(purpose)` gives one key for each AEK the circle has held, the current one's first: seal
+with the first, and open with each in turn. A client with `aekInMemory` keeps the material for all of them beside the
+AEK, and `passphrase` opens them from the AEK. The keys are non-extractable.
 
 ## Unlocking with a passkey
 
@@ -229,6 +238,53 @@ sign-in they have there as well ([Dropbox](/docs/cloud/dropbox/#security),
 [OneDrive](/docs/cloud/onedrive/#security)). It
 returns `{ deviceId, aekCommitment }`.
 
+After a [rotation](#rotating-the-key), recover with the newest words: the earlier words are refused with
+`CommitmentMismatchError`, since the commitment is now the new AEK's. `recover` also reads the circle's key history and
+opens it with the recovered AEK, so the device opens every record the circle holds. A history that doesn't open, or
+doesn't match the circle's generation, throws `KeyHistoryError` and registers nothing.
+
+## Rotating the key
+
+Revoking a device doesn't take back the AEK it holds. To take it back, replace the circle's AEK. A device that is lost
+or stolen then reads nothing that is written after. Rotating is very disruptive: every other device is revoked and has
+to join again, so offer it for a device the user has lost, and for one they still have only after they have wiped the app
+out on it.
+
+```ts
+const rotation = await circle.startRotation(passphrase);   // nothing is sent yet
+showOnce(rotation.mnemonic);                                // 24 new words, for the user to write down
+// Once the user confirms the words are written down:
+const { generation, aekCommitment } = await rotation.confirm();
+```
+
+`startRotation` takes this device's passphrase, and throws `WrongPassphraseError` when it is wrong and
+`DeviceNotRegisteredError` on a device that isn't in the circle. It makes a new AEK from the new words and sends
+nothing. `confirm()` is what changes the circle, so call it only once the user says the words are written down, and
+never store or send the words. `cancel()` drops a rotation that wasn't confirmed, and the words it showed open nothing.
+
+`confirm()` replaces the circle's commitment with the new AEK's, keeps the AEKs the circle held before, sealed under the
+new one, and revokes every other device, all in one step. When it returns, this device holds the new AEK, unlocked.
+
+- **The other devices join again.** A kept device's next call is refused with `403 device_revoked`. It joins as a new
+  device, through the ceremony of [joining a device](#joining-a-device), and the user compares the codes on it and on a
+  device that holds the new AEK as for any join. The codes cover the new commitment, so a rotation notice a thief forged
+  with the old AEK would show as codes that differ. No device takes the new AEK any other way.
+- **The earlier keys stay.** A joining or recovering device reads the history with the new AEK, and `pastAeks()` gives the
+  earlier ones. The engine opens a record, a device's name and a value kept by `sealAtRest` with the current AEK and then
+  the earlier ones, and seals only with the current one. A record moves to the new key when it is next written, and
+  nothing is sent again.
+- **The words are new.** The newest words recover the circle and open every record. The earlier words are refused.
+- **A device that is revoked keeps what it holds.** It opens every record it pulled, and every record written before the
+  rotation, with the AEK it holds. It opens none written after. A revoked device with a sign-in on the user's own Dropbox
+  or OneDrive can still write records sealed under the old AEK, which the devices open as any old record.
+- **The identity changes with the key.** `identity()` gives new key pairs, and the earlier pairs in `past`, [see the
+  identity](/docs/sync/identity/). The app publishes the new public keys again.
+- **Channel keys are not rotated.** A channel with a fresh key is a new channel.
+
+A `confirm()` that fails on the network can be called again with the same words, and one called while another is going
+waits for it. A `SyncTransportError` with `409` and `stale_rotation` means another device rotated first: this rotation
+can't land, so start another. `confirm()` throws `RotationStateError` once the rotation is confirmed or cancelled.
+
 ## What the app has to do
 
 The library can't enforce these, so the app must:
@@ -236,4 +292,7 @@ The library can't enforce these, so the app must:
 - **Show the code on both devices, and require the user to confirm that they match** before `approveJoin`. The
   comparison is the ceremony's defence against a substituted key.
 - **Show the errors in the app's own words.** They are listed under [Errors](/docs/sync/errors/).
-- **Show the mnemonic once**, and never store it or send it.
+- **Show the mnemonic once**, and never store it or send it. A rotation's new words too.
+- **Warn before a rotation, and have the user confirm the new words.** A rotation revokes every other device. Call
+  `confirm()` only after the user says the words are written down.
+- **Show the code on each device that joins again** after a rotation, and require the user to confirm that they match.
