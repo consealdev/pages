@@ -88,8 +88,8 @@ transport:
 - **The commitment changes only by a rotation.** Setup writes
   `circle/commitment.json`, with generation 0, only when no such file
   exists, and a second setup gets `circle_exists`. A rotation ([§4.7](/docs/security/circle/#47-rotating-the-key))
-  takes the commitment before it changes anything else, so only one of
-  two rotations that start together lands, and the other gets
+  takes the commitment before it changes a device's file or a join, so
+  only one of two rotations that start together lands, and the other gets
   `stale_rotation`. On Dropbox it writes `circle/commitment.json` over,
   naming the version it read. On OneDrive it adds
   `circle/commitment.<generation>.json`, which OneDrive creates only when
@@ -98,8 +98,9 @@ transport:
   make the file of a generation again.
 - **A rotation writes the history before it takes the commitment.** The
   history is `circle/history/<commitment>.json`, named for the
-  commitment of the AEK it is sealed under, so each rotation has a file
-  of its own: one that doesn't take writes over nothing the circle uses.
+  commitment of the AEK it is sealed under, in lowercase hex of its 32
+  bytes, so each rotation has a file of its own: one that doesn't take
+  writes over nothing the circle uses.
   Once the commitment is taken, the rotation writes the caller's own
   device file, then deletes the other devices' files, the waiting joins
   and the earlier history files, in that order, so a rotation that stops
@@ -124,6 +125,12 @@ transport:
   rewritten later redirects nothing.
 - **The last device stays.** Revoking refuses the circle's last device
   with `last_device`.
+- **Nothing checks a rotation's proof.** The files keep no verifier, and
+  whoever has the storage login can write the commitment and the history
+  directly, a revoked device included, so a rotation there needs no proof
+  that passes. Someone with the login can already delete the circle's
+  files, so this adds no reach; it is why the proof protects the server's
+  circle and not the storage's.
 
 These rules hold among the user's own devices. Anyone with the storage
 login, a revoked device included, can write the files directly and break

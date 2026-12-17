@@ -127,7 +127,7 @@ The library can't enforce these:
   recovery checked, never one the server supplies with the request.
 - Pass `serverReceivedAt` as the server's receipt time in Unix milliseconds, never `joinRequest.createdAt`. A request
   older than 5 minutes is refused.
-- Treat `aekCommitment` as immutable once it is stored.
+- Treat `aekCommitment` as immutable once it is stored: only a [rotation](/docs/sync/circle/#rotating-the-key) replaces it.
 - Keep the ephemeral private key and the commitment in memory only, and discard the key once `finalizeJoin` is done.
 - Base64-encode the binary fields on the wire: `wrappedKey`, `salt`, `ciphertext`, `iv` and `aekCommitment`.
 

@@ -17,7 +17,7 @@ The root AES-256-GCM key of an account, shared by all its devices. `initCircle` 
 
 ## AEK commitment
 
-SHA-256 of the raw AEK, published when the circle is created, so that a joining device can detect a substituted key. A channel has a commitment of its own.
+SHA-256 of the raw AEK, published when the circle is created, so that a joining device can detect a substituted key. A rotation of the circle's key replaces it. A channel has a commitment of its own.
 
 **Made by:** `initCircle`, `createChannel`  
 **Checked by:** `createJoinRequest`, `finalizeJoin`

@@ -224,11 +224,18 @@ There is no server to keep the circle's rules, so each device keeps them,
 and anyone with the user's Dropbox login can break them, though not open
 anything.
 
-A rotation of the circle's key claims the commitment first, by writing `circle/commitment.json` over the version it read,
-so one of two rotations that start together gets `stale_rotation`. It writes the history in a file named from the new
-commitment, so an attempt that doesn't take writes over nothing the circle uses, then its own device file, and then
-deletes the other devices' files, the waiting joins and the earlier history. A rotation sent again after it stopped part
-way finishes it. A device whose file is deleted joins again through the ceremony.
+A rotation of the circle's key writes the history first, in a file named from
+the new commitment, so an attempt that doesn't take writes over nothing the
+circle uses. It then takes the commitment, by writing `circle/commitment.json`
+over the version it read, so one of two rotations that start together gets
+`stale_rotation`. After that it writes its own device file, and deletes the
+other devices' files, the waiting joins and the earlier history. A rotation
+sent again after it stopped part way finishes it. A device whose file is
+deleted joins again through the ceremony.
+
+Nothing here checks a rotation's proof of the current key: the files keep no
+verifier, and anyone with the Dropbox login can write them. That login can
+delete the circle's files already, so it adds no reach.
 
 Revoking a device deletes its file in `circle/devices/` and nothing
 more: the device keeps every sign-in it has on Dropbox, and opens new

@@ -83,7 +83,7 @@ needs a signing key for the pull cursors: the [configuration](/docs/dotnet/confi
 | Route | |
 |---|---|
 | `GET /` and `POST /` | The AEK commitment and the circle's generation, and creating the circle |
-| `POST /rotation` and `GET /history` | Replacing the circle's AEK, which revokes every other device, and reading the generation and the sealed key history |
+| `POST /rotation` and `GET /history` | Replacing the circle's AEK, for a device that proves it holds the current one (`403 invalid_rotation_proof` otherwise), which revokes every other device, and reading the generation and the sealed key history |
 | `GET /devices`, `DELETE /devices/{deviceId}` | The devices, and revoking one |
 | `GET` and `PUT /devices/{deviceId}/wrapped-aek` | A device's wrapped AEK |
 | `GET /joins` and `POST /joins` | The pending join requests, and a new request |

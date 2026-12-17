@@ -39,7 +39,7 @@ when it is locked. Show them in the app's own words.
 
 | Error | Thrown when |
 |---|---|
-| `SyncTransportError` | The server answered with an error status. It has `status`, the body's contract `code` when there is one, and `retryAfter`, the `Retry-After` header in seconds. A `401` means the user has to sign in. A `403` with `device_revoked` or `unknown_device` means the device is out of the circle, and has to join or recover. A `409` with `stale_rotation` means another device rotated the circle's key first |
+| `SyncTransportError` | The server answered with an error status. It has `status`, the body's contract `code` when there is one, and `retryAfter`, the `Retry-After` header in seconds. A `401` means the user has to sign in. A `403` with `device_revoked` or `unknown_device` means the device is out of the circle, and has to join or recover. A `409` with `stale_rotation` means another device rotated the circle's key first. A `403` with `invalid_rotation_proof` means the device that rotated it doesn't hold the circle's current AEK |
 | `SyncProtocolError` | The server answered in a way the contract doesn't allow, such as results that don't match the items pushed, or a success whose body isn't JSON |
 
 `sync()` throws a `SyncTransportError` with status 401 when the user isn't

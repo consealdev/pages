@@ -297,13 +297,20 @@ There is no server to keep the circle's rules, so each device keeps them,
 and anyone with the user's Microsoft login can break them, though not open
 anything.
 
-A rotation of the circle's key adds `circle/commitment.<generation>.json`, which OneDrive creates only when no such file
-exists, and the circle's commitment is the file of the highest generation. One of two rotations that start together gets
-`stale_rotation`, and the earlier files stay, so a rotation that is late can't make a generation's file again. The
-rotation writes the history in a file named from the new commitment first, so an attempt that doesn't take writes over
-nothing the circle uses, then takes the commitment, writes its own device file, and deletes the other devices' files, the
-waiting joins and the earlier history. A rotation sent again after it stopped part way finishes it. A device whose file
-is deleted joins again through the ceremony.
+A rotation of the circle's key adds `circle/commitment.<generation>.json`,
+which OneDrive creates only when no such file exists, and the circle's
+commitment is the file of the highest generation. One of two rotations that
+start together gets `stale_rotation`, and the earlier files stay, so a rotation
+that is late can't make a generation's file again. The rotation writes the
+history in a file named from the new commitment first, so an attempt that
+doesn't take writes over nothing the circle uses, then takes the commitment,
+writes its own device file, and deletes the other devices' files, the waiting
+joins and the earlier history. A rotation sent again after it stopped part way
+finishes it. A device whose file is deleted joins again through the ceremony.
+
+Nothing here checks a rotation's proof of the current key: the files keep no
+verifier, and anyone with the OneDrive login can write them. That login can
+delete the circle's files already, so it adds no reach.
 
 Revoking a device deletes its file in `circle/devices/` and nothing
 more: the device keeps every sign-in it has to the user's OneDrive, and

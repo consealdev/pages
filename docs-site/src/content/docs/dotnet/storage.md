@@ -37,7 +37,7 @@ Implement `IConsealSyncRecordStore` and `IConsealCircleStore`, and register them
 | Interface | Holds | Has to |
 |---|---|---|
 | `IConsealSyncRecordStore` | Records: opaque ciphertext keyed by user, collection and record id | Give every write a new version and the collection's next `Seq`, in the order writes commit, and answer each pull from a strongly consistent read, so a pull never skips a write. `MaxRecordBytes` is the storage's item limit less what the rest of a stored record takes |
-| `IConsealCircleStore` | Each user's circle: the AEK commitment and generation, the sealed key history, the devices with their wrapped AEKs, and the join requests in flight | Make each step of the ceremony atomic, and a rotation too: it replaces the commitment, generation and history, and the caller's wrapped AEK, revokes the other devices and deletes the joins together, and a stale generation changes nothing. The routes hold the rules |
+| `IConsealCircleStore` | Each user's circle: the AEK commitment and generation, the rotation verifier, the sealed key history, the devices with their wrapped AEKs, and the join requests in flight | Make each step of the ceremony atomic, and a rotation too: it replaces the commitment, generation and history, and the caller's wrapped AEK, revokes the other devices and deletes the joins together, and a stale generation changes nothing. The routes hold the rules |
 
 Their doc comments state what each method must make atomic. A store that can't commit because other writes keep it from
 it throws `ConsealSyncStoreBusyException`, which the routes answer as `503` with `Retry-After`.

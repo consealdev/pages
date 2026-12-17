@@ -29,6 +29,10 @@ Each pair is a `CryptoKeyPair`. Others seal a message to `ecdh.publicKey` with t
   stay in `past`, newest first, each with its `generation`, so a message sealed to an old public key still opens with
   `past[i].ecdh`, and a signature made with an old key still checks. `past` lists the pairs this device holds. The app
   publishes the new public keys again, and a revoked device holds only the pairs of the generations it knew.
+- **Each generation's keyring opens under that generation's AEK only.** A revoked device holds the earlier AEKs and may
+  write at the next generation's record id, so a record there that opens under an earlier AEK isn't the user's. It is
+  treated as a keyring that doesn't open: `identity()` throws `KeyringError` and no identity is made over it, until the
+  record is deleted from the storage.
 - **It is made once.** The first sync that finds no keyring on the server creates one. When two devices create one at once,
   the one whose push conflicts takes the other's, and `identity()` hands out only key pairs the server has taken.
 - **It is written back when lost.** Every sync pulls the keyring from the start, so when the server no longer has a record of it,

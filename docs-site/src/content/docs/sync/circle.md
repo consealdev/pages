@@ -164,6 +164,11 @@ const raw = await crypto.subtle.exportKey('raw', aek);
 await circle.unlockWithAek(await importAesKey(opened, true));
 ```
 
+After a [rotation](#rotating-the-key) the sealed copy still holds the earlier
+AEK, so `unlockWithAek` throws `CommitmentMismatchError` on the rotating device.
+Seal the new AEK from `extractableAek(passphrase)` again once `confirm()` has
+returned.
+
 `extractableAek` opens the AEK with the passphrase, keeps nothing and leaves
 the device locked or unlocked as it was. `unlockWithAek` takes the AEK as an
 extractable key, checks it against the commitment the device took with the
@@ -220,6 +225,10 @@ approving device's passphrase check, which vouches for it: an approval without o
 key, ends the session as `failed` with `UnverifiedKeyError`, and a key that doesn't match the account's commitment ends
 it with `CommitmentMismatchError`.
 
+After a [rotation](#rotating-the-key), `finish` also reads the circle's key history once the device is registered. A
+failure there, such as a lost connection, leaves the session `authorized` with the device registered and no keys kept:
+call `finish` again, which goes on from there, and a history that doesn't open throws `KeyHistoryError`.
+
 ## Recovering
 
 ```ts
@@ -241,7 +250,10 @@ returns `{ deviceId, aekCommitment }`.
 After a [rotation](#rotating-the-key), recover with the newest words: the earlier words are refused with
 `CommitmentMismatchError`, since the commitment is now the new AEK's. `recover` also reads the circle's key history and
 opens it with the recovered AEK, so the device opens every record the circle holds. A history that doesn't open, or
-doesn't match the circle's generation, throws `KeyHistoryError` and registers nothing.
+doesn't match the circle's generation, throws `KeyHistoryError`. The circle
+already lists the device by then, since the history is read by a member, and
+the device keeps no keys: call `recover` again, which registers under the same
+id, or revoke the entry from another device.
 
 ## Rotating the key
 
@@ -263,9 +275,16 @@ nothing. `confirm()` is what changes the circle, so call it only once the user s
 never store or send the words. `cancel()` drops a rotation that wasn't confirmed, and the words it showed open nothing.
 
 `confirm()` replaces the circle's commitment with the new AEK's, keeps the AEKs the circle held before, sealed under the
-new one, and revokes every other device, all in one step. When it returns, this device holds the new AEK, unlocked.
+new one, and revokes every other device. Against a server that is one step; on the user's own Dropbox or OneDrive it is
+several files, written in a fixed order. When it returns, this device holds the new AEK, unlocked.
 
-- **The other devices join again.** A kept device's next call is refused with `403 device_revoked`. It joins as a new
+A rotation shows the circle a proof that only a device holding the current AEK makes, so a device that registered with
+the user's sign-in alone, or one that holds an earlier AEK, can't rotate the key: the server answers `403
+invalid_rotation_proof`. On Dropbox and OneDrive there is no server to check it.
+
+- **The other devices join again.** A kept device's next call is refused with `403 device_revoked` (on Dropbox and
+  OneDrive, `403 unknown_device`, since its file is gone), and the circle's generation is higher than the one it holds.
+  It joins as a new
   device, through the ceremony of [joining a device](#joining-a-device), and the user compares the codes on it and on a
   device that holds the new AEK as for any join. The codes cover the new commitment, so a rotation notice a thief forged
   with the old AEK would show as codes that differ. No device takes the new AEK any other way.
@@ -282,7 +301,8 @@ new one, and revokes every other device, all in one step. When it returns, this 
 - **Channel keys are not rotated.** A channel with a fresh key is a new channel.
 
 A `confirm()` that fails on the network can be called again with the same words, and one called while another is going
-waits for it. A `SyncTransportError` with `409` and `stale_rotation` means another device rotated first: this rotation
+waits for it. When the circle took the rotation and only the answer was lost, the second call finds the commitment is
+this rotation's and returns its result. A `SyncTransportError` with `409` and `stale_rotation` means another device rotated first: this rotation
 can't land, so start another. `confirm()` throws `RotationStateError` once the rotation is confirmed or cancelled.
 
 ## What the app has to do

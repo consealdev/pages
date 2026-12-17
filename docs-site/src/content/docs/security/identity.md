@@ -22,8 +22,14 @@ being able to open it.
   comes from the generation: the fixed id for generation 0, and the generation in hex in the id's last group after
   that. After a rotation, the first sync of a device that holds the new AEK creates the new generation's keyring, with
   new key pairs sealed under the new AEK, by the rule above: no base version, and the device whose push conflicts takes
-  the other's. The earlier keyrings stay on the server and open through the history, so `identity` returns the newest
-  pairs, and the older ones for messages sealed to an older public key.
+  the other's. The earlier keyrings stay on the server, so `identity` returns the newest pairs, and the older ones for
+  messages sealed to an older public key.
+- **Each keyring opens under its own generation's AEK only.** A revoked device holds the earlier AEKs and, on the
+  user's own storage or after it comes back under a new id, can write at the id of the next generation's keyring before
+  any other device does. A keyring that opened under an earlier AEK would hand it the identity of the new key. So the
+  keyring at generation n's id opens with generation n's AEK and no other, and one that doesn't is a keyring that
+  doesn't open (below). The planted record then blocks the new identity until it is deleted from the storage, and
+  harms nothing else: no message is sealed to it.
 - **Written back when the server loses it.** Every sync pulls the keyring
   from the start, so a device that holds it sees when the server no longer
   does, as when its file was deleted from the user's Dropbox or OneDrive,
