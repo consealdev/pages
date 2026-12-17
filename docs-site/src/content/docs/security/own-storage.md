@@ -180,11 +180,11 @@ device. In the Microsoft account's settings, the user:
 2. signs out everywhere, which Microsoft says ends the account's
    sessions in "browsers, apps, and anywhere else" the account is used
    to sign in, within 24 hours. Microsoft doesn't name OneDrive's own
-   app there, so on a lost computer it may stay signed in until it is
-   unlinked there, which a user who no longer holds the computer can't
-   do. That is not from Microsoft's pages. It reaches the whole
-   OneDrive, the app's folder included, with the account's own sign-in
-   and no token of the app's
+   app there. That app reaches the whole OneDrive, the app's folder
+   included, with the account's own sign-in and no token of the app's,
+   so on a lost computer it may stay signed in until it is unlinked
+   there. No way to unlink it from elsewhere was found in Microsoft's
+   pages, and none was tested
 3. removes the app under the account's app permissions, which takes back
    what the user gave it, on every device. An access token the device
    already holds works until it expires

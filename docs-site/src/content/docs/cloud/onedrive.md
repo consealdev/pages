@@ -302,18 +302,18 @@ the app keeps the AEK in memory (`aekInMemory`) or has called `lock()`.
 Its refresh token ends 24 hours after its sign-in, and the access token it
 holds lasts an hour. A browser that still holds the user's Microsoft
 session can sign the app in again with one confirmation page and no
-password. Tell the user how to cut every sign-in the device has, in the
+password. Tell the user how to cut the sign-ins the device has, in the
 settings of their Microsoft account:
 
 1. Change the password first, if whoever holds the device may know it,
    so they can't sign in again during the steps below.
 2. Sign out everywhere, which Microsoft says ends the account's sessions
    in "browsers, apps, and anywhere else" the account is used to sign in,
-   within 24 hours. Microsoft doesn't name OneDrive's own app there, so on
-   a lost computer it may stay signed in until it is unlinked there,
-   which a user who no longer holds the computer can't do. That is not
-   from Microsoft's pages. It reaches the whole OneDrive, the app's folder
-   included, with the account's own sign-in and no token of the app's.
+   within 24 hours. Microsoft doesn't name OneDrive's own app there. That
+   app reaches the whole OneDrive, the app's folder included, with the
+   account's own sign-in and no token of the app's, so on a lost computer
+   it may stay signed in until it is unlinked there. No way to unlink it
+   from elsewhere was found in Microsoft's pages, and none was tested.
 3. Remove the app under the account's app permissions, which takes back
    the access the user gave it, on every device. An access token the
    device already holds works until it expires.
