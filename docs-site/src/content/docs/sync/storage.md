@@ -166,5 +166,8 @@ A `CircleStore` keeps what a device holds for the circle, in values that survive
 | `wrappedAek` | Its wrapped AEK, encoded |
 | `aekCommitment` | The circle's AEK commitment, base64, as this device took it with the AEK. Its join codes cover it |
 | `aek` | The unlocked AEK, a non-extractable `CryptoKey`, while the device is unlocked |
+| `generation` | How many times the circle's AEK was replaced when this device took the one it holds; 0 for a circle never rotated |
+| `sealedHistory` | The AEKs the circle held before this one, sealed under it, encoded; absent for generation 0 |
+| `pastAeks` | Those AEKs as non-extractable `CryptoKey`s, newest first, while the device is unlocked |
 
 It has `get(key)`, `put(key, value)` and `delete(key)`.

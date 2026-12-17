@@ -283,9 +283,11 @@ the user's sign-in alone, or one that holds an earlier AEK, can't rotate the key
 invalid_rotation_proof`. On Dropbox and OneDrive there is no server to check it.
 
 - **The other devices join again.** A device finds out the key was replaced by reading the circle's commitment
-  (`getCommitment()`) and comparing it with the one it holds: only a rotation changes it. A server also refuses its calls
-  with `403 device_revoked`. On Dropbox and OneDrive nothing refuses it: `isRegistered()` returns false, and a
-  `confirm()` throws `403 unknown_device`, since its file is gone. It joins
+  (`getCommitment()` on the [transport](/docs/sync/storage/)) and comparing it with the `aekCommitment` it kept in its
+  [`CircleStore`](/docs/sync/storage/#circlestore): only a rotation changes it. A server also refuses its calls with
+  `403 device_revoked`. On Dropbox and OneDrive nothing refuses its sync, its listing or its join, but its device file is
+  gone: `isRegistered()` returns false, and `startRotation` still shows 24 words, but `confirm()` throws
+  `403 unknown_device`. It joins
   as a new device, through the ceremony of [joining a device](#joining-a-device), and the user compares the codes on it
   and on a device that holds the new AEK as for any join. The codes cover the new commitment. No device takes the new
   AEK any other way.

@@ -300,13 +300,14 @@ anything.
 A rotation of the circle's key adds `circle/commitment.<generation>.json`,
 which OneDrive creates only when no such file exists, and the circle's
 commitment is the file of the highest generation. One of two rotations that
-start together gets `stale_rotation`, and the earlier files stay, so a rotation
-that is late can't make a generation's file again. The rotation writes the
-history in a file named for the new commitment in lowercase hex of its 32 bytes first, so an attempt that
-doesn't take writes over nothing the circle uses, then takes the commitment,
-writes its own device file, and deletes the other devices' files, the waiting
-joins and the earlier history. A rotation sent again after it stopped part way
-finishes it. A device whose file is deleted joins again through the ceremony.
+start together gets `stale_rotation`, and the earlier files stay, so a
+rotation that is late can't make a generation's file again. The rotation
+writes the history in a file named for the new commitment in lowercase hex of
+its 32 bytes first, so an attempt that doesn't take writes over nothing the
+circle uses, then takes the commitment, writes its own device file, and
+deletes the other devices' files, the waiting joins and the earlier history. A
+rotation sent again after it stopped part way finishes it. A device whose file
+is deleted joins again through the ceremony.
 
 Nothing here checks a rotation's proof of the current key: the files keep no
 verifier, and anyone with the OneDrive login can write them. That login can
