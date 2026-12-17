@@ -61,7 +61,7 @@ the caller's own device file, and refuse a device that has none.
 | `denyJoin(challengeId, callerId)` | `POST /joins/{challengeId}/deny` |
 | `listDevices(callerId)` | `GET /devices`: each device with its `sealedMeta` as stored, which `CircleClient` opens |
 | `revokeDevice(deviceId, callerId)` | `DELETE /devices/{deviceId}` |
-| `rotateCircle(rotation, callerId)` | `POST /rotation`: the proof that this device holds the current AEK, the new commitment, generation and verifier, this device's new wrapped AEK and sealed name, and the history of earlier AEKs sealed under the new one. It revokes every other device. `409 stale_rotation` when the generation isn't the circle's plus one, and `403 invalid_rotation_proof` when the proof isn't the one the circle's verifier is the hash of |
+| `rotateCircle(rotation, callerId)` | `POST /rotation`: the proof that this device holds the current AEK, the new commitment, generation and verifier, this device's new wrapped AEK and sealed name, and the history of earlier AEKs sealed under the new one. It revokes every other device. A server checks, in this order, that the caller is in the circle, `409 stale_rotation` when the generation isn't the circle's plus one, and `403 invalid_rotation_proof` when the proof isn't the one the circle's verifier is the hash of |
 | `getHistory(callerId)` | `GET /history`: the circle's generation and the sealed history, which is `undefined` for a circle never rotated |
 
 Each `callerId` goes in the request's `Conseal-Device-Id` header.

@@ -186,7 +186,7 @@ sync/<collectionId>/<recordId>/<recordId>.<n>.json   version n of a record, or a
 sync/<collectionId>/<recordId>/<blobId>              a sealed blob
 circle/commitment.json                               the AEK commitment, written once
 circle/commitment.<generation>.json                  the commitment of a later generation, written once
-circle/history/<commitment>.json                     the earlier AEKs, sealed under the AEK with that commitment
+circle/history/<commitment>.json                     the earlier AEKs, sealed under the AEK with that commitment (lowercase hex)
 circle/devices/<deviceId>.json                       a device's wrapped AEK, and its name and platform sealed
 circle/joins/<challengeId>.json                      a join request
 circle/joins/<challengeId>.answer.json               its answer, written once
@@ -302,7 +302,7 @@ which OneDrive creates only when no such file exists, and the circle's
 commitment is the file of the highest generation. One of two rotations that
 start together gets `stale_rotation`, and the earlier files stay, so a rotation
 that is late can't make a generation's file again. The rotation writes the
-history in a file named from the new commitment first, so an attempt that
+history in a file named for the new commitment in lowercase hex of its 32 bytes first, so an attempt that
 doesn't take writes over nothing the circle uses, then takes the commitment,
 writes its own device file, and deletes the other devices' files, the waiting
 joins and the earlier history. A rotation sent again after it stopped part way

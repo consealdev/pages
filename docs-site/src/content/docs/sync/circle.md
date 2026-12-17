@@ -252,8 +252,8 @@ After a [rotation](#rotating-the-key), recover with the newest words: the earlie
 opens it with the recovered AEK, so the device opens every record the circle holds. A history that doesn't open, or
 doesn't match the circle's generation, throws `KeyHistoryError`. The circle
 already lists the device by then, since the history is read by a member, and
-the device keeps no keys: call `recover` again, which registers under the same
-id, or revoke the entry from another device.
+the device keeps no keys: call `recover` again on the same `CircleClient`, which registers under the same
+id (a new instance makes a new id), or revoke the entry from another device.
 
 ## Rotating the key
 
@@ -282,12 +282,13 @@ A rotation shows the circle a proof that only a device holding the current AEK m
 the user's sign-in alone, or one that holds an earlier AEK, can't rotate the key: the server answers `403
 invalid_rotation_proof`. On Dropbox and OneDrive there is no server to check it.
 
-- **The other devices join again.** A kept device's next call is refused with `403 device_revoked` (on Dropbox and
-  OneDrive, `403 unknown_device`, since its file is gone), and the circle's generation is higher than the one it holds.
-  It joins as a new
-  device, through the ceremony of [joining a device](#joining-a-device), and the user compares the codes on it and on a
-  device that holds the new AEK as for any join. The codes cover the new commitment, so a rotation notice a thief forged
-  with the old AEK would show as codes that differ. No device takes the new AEK any other way.
+- **The other devices join again.** A device finds out the key was replaced by reading the circle's commitment
+  (`getCommitment()`) and comparing it with the one it holds: only a rotation changes it. A server also refuses its calls
+  with `403 device_revoked`. On Dropbox and OneDrive nothing refuses it: `isRegistered()` returns false, and a
+  `confirm()` throws `403 unknown_device`, since its file is gone. It joins
+  as a new device, through the ceremony of [joining a device](#joining-a-device), and the user compares the codes on it
+  and on a device that holds the new AEK as for any join. The codes cover the new commitment. No device takes the new
+  AEK any other way.
 - **The earlier keys stay.** A joining or recovering device reads the history with the new AEK, and `pastAeks()` gives the
   earlier ones. The engine opens a record, a device's name and a value kept by `sealAtRest` with the current AEK and then
   the earlier ones, and seals only with the current one. A record moves to the new key when it is next written, and
