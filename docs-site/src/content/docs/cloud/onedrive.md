@@ -44,6 +44,20 @@ consent page calls an app whose publisher it hasn't verified *unverified*.
 Verifying a publisher is Microsoft's process, and takes a Microsoft AI
 Cloud Partner Program account.
 
+### The Content Security Policy
+
+An app with a strict Content Security Policy lists the hosts the sign-in
+and the transports call in `connect-src`:
+
+- `https://login.microsoftonline.com`, for the sign-in's token calls
+- `https://graph.microsoft.com`, for every file call
+- `https://my.microsoftpersonalcontent.com`, where Graph redirected a
+  download to when this was checked. Microsoft doesn't promise that
+  host, so watch the browser's console for a blocked one when a download
+  fails
+
+The sign-in page itself is a navigation, not a `connect-src` call.
+
 ## Signing in
 
 `startOneDriveSignIn` returns the address of Microsoft's sign-in page.
