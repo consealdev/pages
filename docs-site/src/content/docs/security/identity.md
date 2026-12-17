@@ -18,20 +18,27 @@ being able to open it.
 - **One identity, made once.** A sync creates the keyring only when it finds none on the server and none on the device,
   and pushes it under the contract's fixed id with no base version. Two devices that create one at once push the same
   record, so one push conflicts, and that device takes the other's keyring in place of its own.
-- **Written back when the server loses it.** Every sync pulls the keyring from the start, so a device that holds it
-  sees when the server no longer does, as when its file was deleted from the user's Dropbox, and pushes its copy again
-  with no base version in that same sync. When a device that didn't hold it made a new one first, as one that joins or
-  recovers before any device that holds it syncs, this device takes that one instead, as at creation: its pull brings
-  it, or its push conflicts with it.
+- **Written back when the server loses it.** Every sync pulls the keyring
+  from the start, so a device that holds it sees when the server no longer
+  does, as when its file was deleted from the user's Dropbox or OneDrive,
+  and pushes its copy again with no base version in that same sync. When a
+  device that didn't hold it made a new one first, as one that joins or
+  recovers before any device that holds it syncs, this device takes that one
+  instead, as at creation: its pull brings it, or its push conflicts with
+  it.
 - **Nothing handed out early.** `identity` returns key pairs only once the server has taken them. A keyring this
   device made and hasn't pushed yet could still lose to another device's, and a message sealed to it would then open
   nowhere.
-- **A keyring that doesn't open isn't replaced.** When the server's keyring doesn't open under the AEK, this device's
-  own goes up with no base version, conflicts, and stops retrying (`unreadable_conflict`), as any unreadable conflict
-  does. `identity` throws `KeyringError`, and the server's record stays: if the fault is this device's, such as a wrong
-  key, the identity every other device holds isn't overwritten. A keyring the server sealed itself is refused the same
-  way, so a server can't make a client take an identity of its own. Once the server's keyring is gone, as when its file
-  was deleted from the user's Dropbox, this device's goes up again with no base version, as at creation.
+- **A keyring that doesn't open isn't replaced.** When the server's keyring
+  doesn't open under the AEK, this device's own goes up with no base
+  version, conflicts, and stops retrying (`unreadable_conflict`), as any
+  unreadable conflict does. `identity` throws `KeyringError`, and the
+  server's record stays: if the fault is this device's, such as a wrong key,
+  the identity every other device holds isn't overwritten. A keyring the
+  server sealed itself is refused the same way, so a server can't make a
+  client take an identity of its own. Once the server's keyring is gone, as
+  when its file was deleted from the user's Dropbox or OneDrive, this
+  device's goes up again with no base version, as at creation.
 - **Out of the app's reach.** No registry collection's name or id may start with `_`, which marks the engine's own,
   so `get`, `save`, `remove` and `importAll` never reach the keyring, and a crafted export can't plant an identity.
   Sync events and the report's counts leave it out, so its private keys never reach a listener.

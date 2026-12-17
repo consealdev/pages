@@ -78,8 +78,9 @@ what is left waits for the next one.
 A collection that fails, offline or on a server error, is listed in `failed`
 and the others carry on. When the server's configuration can't be read,
 every collection is listed. A call that runs out of time, with a
-`DOMException` named `TimeoutError` as the [Dropbox
-transports](/docs/cloud/dropbox/) and `AbortSignal.timeout` throw it, fails
+`DOMException` named `TimeoutError` as the [Dropbox](/docs/cloud/dropbox/)
+and [OneDrive](/docs/cloud/onedrive/) transports and `AbortSignal.timeout`
+throw it, fails
 the collections after it too, untried: the connection is likely gone, and
 each would wait out a limit of its own.
 
