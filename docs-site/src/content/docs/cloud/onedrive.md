@@ -128,7 +128,7 @@ handles its tokens itself.
 
 | Answer | Throws |
 |---|---|
-| Microsoft no longer takes the refresh token: its 24 hours are over, the user removed the app, or Microsoft wants the user to sign in | `SyncTransportError` with status 401 and code `invalid_grant`. Sign in again |
+| Microsoft no longer takes the refresh token: its 24 hours are over, or Microsoft wants the user to sign in | `SyncTransportError` with status 401 and code `invalid_grant`. Sign in again |
 | Any other answer that isn't a success | `SyncTransportError`, with Microsoft's status |
 | A success with no access token in it | `SyncProtocolError` |
 | No answer within a minute | `DOMException` named `TimeoutError` |
@@ -258,7 +258,7 @@ seconds and calls again.
 | Answer | Throws |
 |---|---|
 | The user has to sign in to Microsoft again | `SyncTransportError` with status 401: code `signed_out` when `load` finds no tokens, `invalid_grant` when Microsoft no longer takes the refresh token, or Microsoft's own |
-| OneDrive throttles the requests | Nothing at first: the transport waits as long as OneDrive asks and tries again, up to 3 times. Then `SyncTransportError` with status 429 and `retryAfter` |
+| OneDrive throttles the requests (`429`), or answers `503` or `409 resourceModified` | Nothing at first: the transport waits as long as OneDrive asks and tries again, up to 3 times. Then `SyncTransportError` with Microsoft's status, and `retryAfter` for a `429` or `503` |
 | Any other answer that isn't a success | `SyncTransportError`, with Microsoft's status |
 | A network failure | What `fetch` threw, as it threw it |
 | No answer in time | `DOMException` named `TimeoutError`, which names the call and its limit. The request is cancelled |
@@ -282,7 +282,8 @@ contract's codes, such as `circle_exists`, `join_expired` and
 Forget the tokens on the device. The package has no call that ends a
 token at Microsoft: the refresh token ends by itself 24 hours after the
 sign-in, and removing the app under the permissions of the user's
-Microsoft account ends all of its tokens, on every device, at once.
+Microsoft account takes back the access the user gave it, on every
+device.
 
 ## Security
 
@@ -303,9 +304,12 @@ settings of their Microsoft account:
 1. Change the password first, if whoever holds the device may know it,
    so they can't sign in again during the steps below.
 2. Sign out everywhere, which ends the account's sessions in browsers and
-   apps. Microsoft says it takes up to 24 hours.
-3. Remove the app under the account's app permissions, which ends all of
-   its tokens, on every device.
+   apps, OneDrive's own app on a computer included: it reaches the whole
+   OneDrive with the account's own sign-in, and holds no token of the
+   app's. Microsoft says it takes up to 24 hours.
+3. Remove the app under the account's app permissions, which takes back
+   the access the user gave it, on every device. An access token the
+   device already holds works until it expires.
 
 Then sign the app in again on the devices kept.
 
