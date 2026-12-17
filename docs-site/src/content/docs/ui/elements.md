@@ -114,6 +114,7 @@ list. Revoking a device stops it syncing when it follows the contract,
 and it keeps the AEK it holds. Someone holding the device can edit its
 requests to go on until its sign-in ends: see
 [the circle's security](/docs/security/circle/#44-what-the-server-holds-and-refuses).
-On the user's own Dropbox, a revoked device goes on syncing until every
-sign-in it has there is cut: see
-[syncing through Dropbox](/docs/cloud/dropbox/#security).
+On the user's own Dropbox or OneDrive, a revoked device goes on syncing
+until every sign-in it has there is cut: see
+[syncing through Dropbox](/docs/cloud/dropbox/#security) and
+[through OneDrive](/docs/cloud/onedrive/#security).

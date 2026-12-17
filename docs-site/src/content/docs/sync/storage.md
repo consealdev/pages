@@ -42,7 +42,7 @@ where it returns `undefined`.
 The five methods only a member calls take `callerId`, this device's id,
 which `CircleClient` passes. A server checks that the device is in the
 circle and not revoked. A transport with no server to check it, such as
-the Dropbox one, can leave the parameter out.
+the Dropbox and OneDrive ones, can leave the parameter out.
 
 | Method | Route |
 |---|---|

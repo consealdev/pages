@@ -68,14 +68,14 @@ const aek = await circle.aek();
 | `approveJoin(join, passphrase, true)` | Approves a request, once the user has confirmed that the codes match |
 | `denyJoin(challengeId)` | Denies a request |
 | `devices()` | The circle's devices, each with `deviceId`, `name`, `platform` and `registeredAt` when they are known, and `current` on this one. Throws `LockedError` until the device is unlocked |
-| `revokeDevice(deviceId)` | Revokes a device: the server refuses it from then on, so a device that follows the contract stops syncing. It keeps the AEK it already holds, so revoking isn't taking the key back. Someone holding the device can edit its requests to name another device, and go on until its sign-in ends ([security](/docs/security/circle/#44-what-the-server-holds-and-refuses)). On the user's own Dropbox a revoked device goes on syncing until every sign-in it has there is cut ([security](/docs/cloud/dropbox/#security)) |
+| `revokeDevice(deviceId)` | Revokes a device: the server refuses it from then on, so a device that follows the contract stops syncing. It keeps the AEK it already holds, so revoking isn't taking the key back. Someone holding the device can edit its requests to name another device, and go on until its sign-in ends ([security](/docs/security/circle/#44-what-the-server-holds-and-refuses)). On the user's own Dropbox or OneDrive a revoked device goes on syncing until every sign-in it has there is cut ([Dropbox](/docs/cloud/dropbox/#security), [OneDrive](/docs/cloud/onedrive/#security)) |
 
 `deviceMeta` is what a device calls itself in the device list:
 `{ name?, platform? }`, a name of at most 256 characters and a platform of
 at most 64. `setup`, `recover` and `startJoin` throw `TypeError` past those
 limits, before anything is sent. The client seals it under the AEK, padded
 to one size so its size doesn't give the name away, before it is sent, so
-neither a server nor a Dropbox folder holds it in plain text, and opens it
+neither a server nor a folder on the user's own storage holds it in plain text, and opens it
 in `devices()`. A device whose sealed value doesn't open, such as one added
 without the AEK, lists with no name. `unlock` throws `WrongPassphraseError`
 when the passphrase doesn't open the key, and `DeviceNotRegisteredError`
@@ -223,8 +223,9 @@ and replaces nothing. The device keeps its id when the server still
 knows it, and wraps the AEK under the new passphrase.
 `revokeOtherDevices` revokes every other device once this one is
 recovered, for when the others may be lost or compromised. On the user's
-own Dropbox that takes them off the list only: cut every sign-in they
-have there as well ([security](/docs/cloud/dropbox/#security)). It
+own Dropbox or OneDrive that takes them off the list only: cut every
+sign-in they have there as well ([Dropbox](/docs/cloud/dropbox/#security),
+[OneDrive](/docs/cloud/onedrive/#security)). It
 returns `{ deviceId, aekCommitment }`.
 
 ## What the app has to do

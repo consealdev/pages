@@ -10,9 +10,9 @@ sidebar:
 
 > **Version:** December 2026
 > **Scope:** `@consealdev/conseal` with its `/sync`, `/ui` and
-> `/cloud/dropbox` entry points, the wire contract in [`spec/`](https://github.com/consealdev/conseal/tree/main/spec),
-> backends that serve it, such as `ConsealDev.Conseal`, and the user's
-> own Dropbox
+> `/cloud/dropbox` and `/cloud/onedrive` entry points, the wire contract
+> in [`spec/`](https://github.com/consealdev/conseal/tree/main/spec), backends that serve it, such as `ConsealDev.Conseal`,
+> and the user's own Dropbox or personal OneDrive
 > **Audience:** integrators, security reviewers and auditors
 
 What Conseal protects, against whom, and what it relies on. Each section says what Conseal enforces, what that
@@ -33,9 +33,10 @@ It has four layers, one per entry point of `@consealdev/conseal`:
   `SyncEngine`, which moves the user's records between their devices as the contract in [`spec/`](https://github.com/consealdev/conseal/tree/main/spec) defines.
 - **The ceremony screens** (`@consealdev/conseal/ui`): Lit components over `CircleClient`, with no crypto or HTTP of
   their own.
-- **The user's own storage** (`@consealdev/conseal/cloud/dropbox`):
-  transports that sync the records and run the circle on the user's
-  Dropbox, with no server ([§10](/docs/security/own-storage/)).
+- **The user's own storage** (`@consealdev/conseal/cloud/dropbox` and
+  `@consealdev/conseal/cloud/onedrive`): transports that sync the records
+  and run the circle on the user's Dropbox or personal OneDrive, with no
+  server ([§10](/docs/security/own-storage/)).
 
 ### Key assets
 
@@ -55,7 +56,7 @@ It has four layers, one per entry point of `@consealdev/conseal`:
 | **Channel AEK** | An AES-256-GCM key shared by a channel's members, across users | Members' devices, as a non-extractable `CryptoKey` |
 | **Wrapped channel AEK** | The channel AEK under one member's circle AEK (AES-GCM, bound to the channel id) | The server, one per member |
 | **Sealed backup** | An export of the user's records, under a passcode | Wherever the user keeps it |
-| **Dropbox tokens** | The app's access and refresh tokens to the user's Dropbox, which reach the app's folder there | Where the app keeps them ([§10.5](/docs/security/own-storage/#105-the-sign-in)) |
+| **Storage tokens** | The app's access and refresh tokens to the user's Dropbox or OneDrive, which reach the app's folder there | Where the app keeps them ([§10.5](/docs/security/own-storage/#105-the-sign-in)) |
 
 ## 2. Who is trusted
 
