@@ -44,7 +44,7 @@ where it returns `undefined`.
 The seven methods only a member calls take `callerId`, this device's id,
 which `CircleClient` passes. A server checks that the device is in the
 circle and not revoked. A transport with no server to check it, such as
-the Dropbox and OneDrive ones, can leave the parameter out of the
+the ones on the user's own storage, can leave the parameter out of the
 other five. `rotateCircle` and `getHistory` need it there too: they read
 the caller's own device file, and refuse a device that has none.
 

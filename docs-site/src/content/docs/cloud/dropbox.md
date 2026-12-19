@@ -116,10 +116,11 @@ const sync = new SyncEngine<Notes>({ collections, transport: syncTransport, stor
 
 The constructors throw `TypeError` for a `folder` that isn't `''` or a
 path such as `/conseal`. `DropboxSyncTransport` throws `SyncConfigError`
-for a collection id that starts with `_`, which marks the engine's own,
-and for two that differ only in case, since Dropbox's paths don't tell
-them apart. The sign-in helpers, `dropboxTokenSource` and
-`revokeDropboxToken` take a `fetch` in their options too.
+for a collection id that isn't 1 to 64 of letters, digits, `_` and `-`,
+for one that starts with `_`, which marks the engine's own, and for two
+that differ only in case, since Dropbox's paths don't tell them apart.
+The sign-in helpers, `dropboxTokenSource` and `revokeDropboxToken` take a
+`fetch` in their options too.
 
 `dropboxTokenSource` takes the app key, `load`, which returns the tokens
 the app keeps or `undefined`, and `save`, which keeps the tokens a
@@ -131,20 +132,29 @@ its place.
 ### In the folder
 
 ```
-sync/<collectionId>/<recordId>.json       a sealed record, or a tombstone
-sync/<collectionId>/<recordId>/<blobId>   a sealed blob
-circle/commitment.json                    the AEK commitment and the circle's generation
-circle/history/<commitment>.json          the earlier AEKs, sealed under the AEK with that commitment (lowercase hex)
-circle/devices/<deviceId>.json            a device's wrapped AEK, and its name and platform sealed
-circle/joins/<challengeId>.json           a join request, then its answer
+sync/<collectionId>/<recordId>/<recordId>.<n>.json   version n of a record, or a tombstone
+sync/<collectionId>/<recordId>/<blobId>              a sealed blob
+circle/commitment.json                               the AEK commitment, written once
+circle/commitment.<generation>.json                  the commitment of a later generation, written once
+circle/history/<commitment>.json                     the earlier AEKs, sealed under the AEK with that commitment (lowercase hex)
+circle/devices/<deviceId>.json                       a device's wrapped AEK, and its name and platform sealed
+circle/joins/<challengeId>.json                      a join request
+circle/joins/<challengeId>.answer.json               its answer, written once
 ```
 
-A record's version is its file's revision, so a push that names an older
-one gets a conflict, which the engine merges as it does with a server.
-A pull lists what changed since Dropbox's cursor, and downloads each
-record. A record file deleted in Dropbox, rather than through a delete in
-the app, is passed over, and a file edited by hand comes back as a record
-that doesn't open, which the engine reports and passes over.
+A record's version is the `n` in its file's name. The transport never
+writes over a record: a save creates version `n + 1`, which Dropbox
+refuses when a file is there already, and the refusal is the conflict the
+engine merges, as it does with a server. A save also deletes the older
+versions. A pull lists what changed since Dropbox's cursor, and downloads
+each version that is new. A record file deleted in Dropbox, rather than
+through a delete in the app, is passed over, and a file edited by hand
+comes back as a record that doesn't open, which the engine reports and
+passes over.
+
+The [OneDrive](/docs/cloud/onedrive/) and [folder](/docs/cloud/folder/)
+transports keep the same files in the same folders, so data copied from one
+of the three storages to another opens as it is.
 
 The keyring, which carries the user's [identity](/docs/sync/identity/),
 is a record like the others, in `sync/_keyring/`, which file browsers
@@ -156,7 +166,9 @@ device then takes.
 The transport sizes a sync to Dropbox: a record's ciphertext up to about
 112 MB and a blob up to 150 MB, what one upload takes, and 100 records
 to a push or a pull. Pushes go one after another, since Dropbox throttles
-writes made at once.
+writes made at once. `recordIds(collectionId)` gives the ids of the records
+the collection has a file for, deleted records' tombstones too, so an app
+can find the files deleted outside it.
 
 ### Syncing on a change
 
@@ -227,10 +239,11 @@ anything.
 A rotation of the circle's key writes the history first, in a file named for
 the new commitment in lowercase hex of its 32 bytes, so an attempt that
 doesn't take writes over nothing the circle uses. It then takes the
-commitment, by writing `circle/commitment.json` over the version it read, so
-one of two rotations that start together gets `stale_rotation`. After that it
-writes its own device file, and deletes the other devices' files, the waiting
-joins and the earlier history. A rotation sent again after it stopped part way
+commitment, by adding `circle/commitment.<generation>.json`, which Dropbox
+creates only when no such file exists, and the circle's commitment is the
+file of the highest generation. So one of two rotations that start together
+gets `stale_rotation`. After that it writes its own device file, and deletes
+the other devices' files, the waiting joins and the earlier history. A rotation sent again after it stopped part way
 finishes it. A device whose file is deleted joins again through the ceremony.
 
 Nothing here checks a rotation's proof of the current key: the files keep no

@@ -43,7 +43,7 @@ const PAGES = [
     { name: 'export-import', sections: [9], title: 'Threat model: export and import', label: 'Export and import',
         description: 'What exportAll and importAll enforce when the user keeps a copy of their data, which holds content and never keys, and what the two rely on.' },
     { name: 'own-storage', sections: [10], title: 'Threat model: the user\'s own storage', label: 'The user\'s own storage',
-        description: 'What changes on the user\'s own Dropbox or OneDrive, with no server: what the login can and can\'t do, the rules devices keep, and what a revoked device keeps.' },
+        description: 'What changes in the user\'s own storage, a folder, Dropbox or OneDrive, with no server: what access to it allows and the rules devices keep.' },
     { name: 'server-knowledge', sections: [11], title: 'Threat model: what the server learns', label: 'What the server learns',
         description: 'What a server that follows the contract still learns although it can\'t read the content: the shape of the activity around the sealed data.' },
     { name: 'limits', sections: [12], title: 'Threat model: what is not protected', label: 'What is not protected',
