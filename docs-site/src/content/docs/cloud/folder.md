@@ -43,6 +43,10 @@ isn't 1 to 64 of letters, digits, `_` and `-`, for one that starts with
 `_`, which marks the engine's own, and for two that differ only in case,
 since a folder's paths may not tell them apart.
 
+TypeScript's DOM library doesn't declare `showDirectoryPicker`,
+`queryPermission` or `requestPermission`. The
+`@types/wicg-file-system-access` package does.
+
 ## Using the folder again
 
 The app keeps the handle in IndexedDB. When the page opens later, the
@@ -87,12 +91,12 @@ The [Dropbox](/docs/cloud/dropbox/) and
 same folders. So data copied from either into the folder opens as it is,
 with the same recovery phrase.
 
-A record's version is the `n` in its file's name. A save creates version `n
-+ 1` and deletes the older ones, and a file is never written over. A record
-file deleted outside the app is passed over. A file edited by hand doesn't
-open: a device that reads it reports it and passes over it, and a device
-that already holds that version doesn't read it again, so its next save
-replaces it.
+A record's version is the `n` in its file's name. A save creates version
+`n + 1` and deletes the older ones, and a file is never written over. A
+record file deleted outside the app is passed over. A file edited by hand
+doesn't open: a device that reads it reports it and passes over it, and a
+device that already holds that version doesn't read it again, so its next
+save replaces it.
 
 The keyring, which carries the user's [identity](/docs/sync/identity/),
 is a record like the others, in `sync/_keyring/`. When its file is
