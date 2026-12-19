@@ -20,8 +20,8 @@ These are deliberately outside Conseal:
   syncing ([§4.4](/docs/security/circle/#44-what-the-server-holds-and-refuses)) but doesn't take back the AEK it held, or the identity in
   the keyring. A rotation ([§4.7](/docs/security/circle/#47-rotating-the-key)) makes it unable to read what is written
   after it, with a new identity ([§7.1](/docs/security/identity/#71-what-syncengine-enforces)); what it held stays open to it. On
-  the user's own storage, revoking doesn't stop the device syncing
-  either: cutting every sign-in it has there does ([§10.4](/docs/security/own-storage/#104-a-revoked-device)).
+  Dropbox and OneDrive, revoking doesn't stop the device syncing either:
+  cutting every sign-in it has there does ([§10.4](/docs/security/own-storage/#104-a-revoked-device)).
 - **Post-quantum cryptography.** None of the algorithms are yet mandated for browsers; Conseal will revisit when
   `SubtleCrypto` adds them.
 - **Obfuscation.** Conseal doesn't hide that data is encrypted.

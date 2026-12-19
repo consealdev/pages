@@ -67,6 +67,6 @@ It has four layers, one per entry point of `@consealdev/conseal`:
 | The user's devices | Plaintext and the AEK. A device that runs an attacker's script (XSS, a malicious extension) can use both ([§12.1](/docs/security/limits/#121-cross-site-scripting-xss)) |
 | The server, its storage and its operator | Availability and honest ordering. Never with content: everything it stores is sealed before it leaves a device |
 | The host app's sign-in | Which user a request belongs to. Whoever can sign in as the user can read and write their ciphertext, but not open it |
-| The user's own storage, and whoever has its login | As the server, though it keeps none of the circle's rules: the devices keep them ([§10](/docs/security/own-storage/)) |
+| The user's own storage, and whoever has its login or, for a folder, can read and write it | As the server, though it keeps none of the circle's rules: the devices keep them ([§10](/docs/security/own-storage/)) |
 | The network | Nothing. TLS protects requests, and presigned URLs carry their own short-lived authority |
 | The browser's `SubtleCrypto` | Every cryptographic operation. A backdoored browser breaks everything ([§13](/docs/security/assumptions/)) |

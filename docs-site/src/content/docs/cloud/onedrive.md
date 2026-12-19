@@ -216,8 +216,9 @@ of the three storages to another opens as it is.
 A pull follows the change list of the collection's folder, which OneDrive
 calls `delta`, and downloads each record that changed. A record file
 deleted in OneDrive, rather than through a delete in the app, is passed
-over, and a file edited by hand comes back as a record that doesn't open,
-which the engine reports and passes over.
+over. A file edited by hand doesn't open: a device that reads it reports it
+and passes over it, and a device that already holds that version doesn't
+read it again, so its next save replaces it.
 
 The keyring, which carries the user's [identity](/docs/sync/identity/),
 is a record like the others, in `sync/_keyring/`. When its file is

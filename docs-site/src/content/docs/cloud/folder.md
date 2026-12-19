@@ -59,8 +59,10 @@ if (await directory.queryPermission({ mode: 'readwrite' }) !== 'granted') {
 ## One browser, one computer
 
 A folder is for one browser on one computer. Its tabs take turns through
-Web Locks. Another browser, or a service that copies the folder between
-computers, takes no part in them, and writes made at once may be lost.
+Web Locks. Nothing else is supported: not another browser or browser
+profile, and not a folder that a service copies, such as one inside the
+folder a Dropbox or OneDrive app syncs on the computer. Neither takes part
+in the locks, and writes made at once may be lost.
 
 There is no join: no other device reaches the folder to approve one.
 `createJoin` is refused with `403 join_unsupported` and no join is ever
@@ -85,11 +87,12 @@ The [Dropbox](/docs/cloud/dropbox/) and
 same folders. So data copied from either into the folder opens as it is,
 with the same recovery phrase.
 
-A record's version is the `n` in its file's name. A save creates version
-`n + 1` and deletes the older ones, and a file is never written over. A
-record file deleted outside the app is passed over, and a file edited by
-hand comes back as a record that doesn't open, which the engine reports
-and passes over.
+A record's version is the `n` in its file's name. A save creates version `n
++ 1` and deletes the older ones, and a file is never written over. A record
+file deleted outside the app is passed over. A file edited by hand doesn't
+open: a device that reads it reports it and passes over it, and a device
+that already holds that version doesn't read it again, so its next save
+replaces it.
 
 The keyring, which carries the user's [identity](/docs/sync/identity/),
 is a record like the others, in `sync/_keyring/`. When its file is
@@ -124,7 +127,9 @@ There is no server to keep the circle's rules, and anyone who can read and
 write the folder can break them, though not open anything: another user of
 the computer with access, a program on it, or whatever backs the folder up
 or syncs it elsewhere. The browser's permission on the folder is what the
-app has there, and it guards nothing against other programs.
+app has there, and it guards nothing against other programs. A script on
+the app's origin reaches everything in the folder the user picked, so ask
+the user for a folder of the app's own.
 
 The [threat model's page on the user's own storage](/docs/security/own-storage/)
 says what that access allows and what it doesn't.
