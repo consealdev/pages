@@ -209,11 +209,16 @@ delete, is deleted by the next write, and merged by the engine meanwhile.
 A delete writes a tombstone as the next version and deletes the record's
 blobs.
 
+The [Dropbox](/docs/cloud/dropbox/) and [folder](/docs/cloud/folder/)
+transports keep the same files in the same folders, so data copied from one
+of the three storages to another opens as it is.
+
 A pull follows the change list of the collection's folder, which OneDrive
 calls `delta`, and downloads each record that changed. A record file
 deleted in OneDrive, rather than through a delete in the app, is passed
-over, and a file edited by hand comes back as a record that doesn't open,
-which the engine reports and passes over.
+over. A file edited by hand doesn't open: a device that reads it reports it
+and passes over it, and a device that already holds that version doesn't
+read it again, so its next save replaces it.
 
 The keyring, which carries the user's [identity](/docs/sync/identity/),
 is a record like the others, in `sync/_keyring/`. When its file is
@@ -225,7 +230,9 @@ The transport sizes a sync to OneDrive: a record's ciphertext up to about
 187 MB and a blob up to 250 MB, what one upload takes, and 100 records to
 a push or a pull. Pushes go one after another, since OneDrive throttles
 writes made at once. Each call takes a few hundred milliseconds and a sync
-makes many, so a sync takes seconds.
+makes many, so a sync takes seconds. `recordIds(collectionId)` gives the
+ids of the records the collection has a file for, deleted records'
+tombstones too, so an app can find the files deleted outside it.
 
 ### Syncing on a change
 

@@ -34,7 +34,7 @@ record, so the server holds it without being able to open it.
   generation's id.
 - **Written back when the server loses it.** Every sync pulls the keyring
   from the start, so a device that holds it sees when the server no longer
-  does, as when its file was deleted from the user's Dropbox or OneDrive,
+  does, as when its file was deleted from the user's own storage,
   and pushes its copy again with no base version in that same sync. When a
   device that didn't hold it made a new one first, as one that joins or
   recovers before any device that holds it syncs, this device takes that one
@@ -51,7 +51,7 @@ record, so the server holds it without being able to open it.
   the identity every other device holds isn't overwritten. A keyring the
   server sealed itself is refused the same way, so a server can't make a
   client take an identity of its own. Once the server's keyring is gone, as
-  when its file was deleted from the user's Dropbox or OneDrive, this
+  when its file was deleted from the user's own storage, this
   device's goes up again with no base version, as at creation.
 - **Out of the app's reach.** No registry collection's name or id may start with `_`, which marks the engine's own,
   so `get`, `save`, `remove` and `importAll` never reach the keyring, and a crafted export can't plant an identity.

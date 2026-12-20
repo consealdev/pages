@@ -165,7 +165,7 @@ The circle routes are [`spec/circle.yaml`](https://github.com/consealdev/conseal
 
 - **Take the AEK back from a revoked device.** A revoked device that follows the contract stops syncing
   ([§4.4](/docs/security/circle/#44-what-the-server-holds-and-refuses)) but keeps the AEK it held, and can open everything sealed under it. A rotation ([§4.7](/docs/security/circle/#47-rotating-the-key)) makes it unable to
-  read what is written after it. On the user's own storage a revoked device doesn't even stop syncing until every
+  read what is written after it. On Dropbox and OneDrive a revoked device doesn't even stop syncing until every
   sign-in it has there is cut ([§10.4](/docs/security/own-storage/#104-a-revoked-device)).
 - **Guarantee availability.** The server can refuse, deny or expire any join, and withhold the device list.
 
@@ -183,7 +183,7 @@ history. The server replaces them together, and revokes every other device; on t
 writes them in the order of [§10.3](/docs/security/own-storage/#103-what-the-devices-keep-instead-of-a-server). Each of those joins again as a new device with an id of its own, and reads the
 history once it holds the new AEK. A device learns a rotation replaced the key by reading the circle's commitment and
 comparing it with the one it holds: only a rotation changes it. A server also refuses the revoked device's calls as
-revoked; on the user's own storage nothing refuses its sync, its listing or its join, but its device file is gone, so
+revoked; on Dropbox and OneDrive nothing refuses its sync, its listing or its join, but its device file is gone, so
 rotating the key and reading the history fail ([§10.3](/docs/security/own-storage/#103-what-the-devices-keep-instead-of-a-server)).
 
 What it enforces:

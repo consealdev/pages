@@ -275,12 +275,12 @@ nothing. `confirm()` is what changes the circle, so call it only once the user s
 never store or send the words. `cancel()` drops a rotation that wasn't confirmed, and the words it showed open nothing.
 
 `confirm()` replaces the circle's commitment with the new AEK's, keeps the AEKs the circle held before, sealed under the
-new one, and revokes every other device. Against a server that is one step; on the user's own Dropbox or OneDrive it is
+new one, and revokes every other device. Against a server that is one step; on the user's own storage it is
 several files, written in a fixed order. When it returns, this device holds the new AEK, unlocked.
 
 A rotation shows the circle a proof that only a device holding the current AEK makes, so a device that registered with
 the user's sign-in alone, or one that holds an earlier AEK, can't rotate the key: the server answers `403
-invalid_rotation_proof`. On Dropbox and OneDrive there is no server to check it.
+invalid_rotation_proof`. On the user's own storage there is no server to check it.
 
 - **The other devices join again.** A device finds out the key was replaced by reading the circle's commitment
   (`getCommitment()` on the [transport](/docs/sync/storage/)) and comparing it with the `aekCommitment` it kept in its

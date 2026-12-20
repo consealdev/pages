@@ -30,6 +30,7 @@ The others belong to some elements:
 | `min-passphrase-length` | `<conseal-setup>`, `<conseal-unlock>` | The shortest passphrase the user may choose, `12` by default. `<conseal-unlock>` uses it for the new passphrase of a recovery |
 | `deviceMeta` | `<conseal-setup>`, `<conseal-unlock>`, `<conseal-join>` | What the device calls itself in the device list: `{ name?, platform? }`, sealed under the AEK before it is sent. A property, never an attribute. `<conseal-unlock>` uses it after a recovery |
 | `recovery` | `<conseal-unlock>` | Opens on the recovery form for a device in the circle, for an app that asks for the passphrase on its own screen. Going back from it fires `needs-passphrase`. Off by default |
+| `noJoin`, `no-join` as an attribute | `<conseal-unlock>` | For a circle with no join, such as a [folder's](/docs/cloud/folder/): a device the circle doesn't know opens on the recovery form. Off by default |
 | `poll-interval` | `<conseal-join>` | How often to ask whether the request was approved, in milliseconds, `3000` by default |
 | `mnemonic` | `<conseal-phrase>` | The recovery phrase to show. A property, never an attribute, so the phrase stays out of the page's markup |
 
@@ -85,6 +86,11 @@ that also offers a passkey, sets `recovery` for its "Forgot your
 passphrase?": the element opens on the recovery form, and going back from
 it fires `needs-passphrase` for the app to show its own screen again. A
 device the circle doesn't know still gets the choice to join or recover.
+
+With a transport that has no join, such as a [folder's](/docs/cloud/folder/),
+set `no-join`: a device the circle doesn't know opens on the recovery form,
+with no offer to join and no way back, and the form says nothing of other
+devices.
 
 ## `<conseal-join>`
 
