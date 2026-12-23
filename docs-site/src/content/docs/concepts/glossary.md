@@ -126,9 +126,9 @@ Encrypting one key with another. Conseal wraps the AEK with AES-GCM under a PBKD
 
 ## Pairing code
 
-Six digits that a device outside the circle and the user's device both show when they pair for a session. The user's device shows its code only once the outside device's proof, its first item, opens there, which it does only when the outside device took that device's key. The user confirms the two match on the outside device before it shows or sends anything.
+Six digits that a device outside the circle and the user's device both show when they pair for a session. The user's device shows its code only once the outside device's proof, its first item, opens there, which it does only when the outside device took that device's key. The user confirms the two match on the outside device before it shows anything, or sends anything but the proof.
 
-**Derived by:** [`completePairing`](/docs/core/pairing/), `confirmPairing`
+**Derived by:** [`completePairing`](/docs/core/pairing/), `acceptPairingOffer`; shown on the user's device from `confirmPairing`
 
 ## PBKDF2
 

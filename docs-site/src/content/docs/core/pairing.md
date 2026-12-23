@@ -16,12 +16,12 @@ only ciphertext.
 Outside device                      Relay                    User's device
 --------------                      -----                    -------------
 createPairingOffer → QR code   ─────── camera ──────────→    decodePairingOffer
-                                                              acceptPairingOffer
+                                                             acceptPairingOffer
                                 ←── its public key ────────
 completePairing
   shows its code
-  sends the proof              ────── proof ─────────────→    confirmPairing
-                                                                shows its code
+  sends the proof              ────── proof ─────────────→   confirmPairing
+                                                               shows its code
 the user confirms the codes match, on the outside device
 sealPairingItem / openPairingItem  ←───── items ─────→       sealPairingItem / openPairingItem
 ```
@@ -132,13 +132,18 @@ code only after the outside device has taken its one key: no one can read
 that code and then search for a key that matches it. If the outside
 device paired with someone else, the user's device shows no code at all.
 
+`completePairing` takes one public key for a pending pairing. A second
+call throws a `TypeError`, with the same key too, and so does a call after
+one that threw, so a relay can't hand the outside device a second key
+chosen to match the code the user's device shows. Keep the session and
+proof the first call gave; a new try starts with a new offer.
+
 Rules the library can't enforce, so the app must:
 
 - **Pass the offer only in the QR code**, never through the relay. A
   relay that carries the offer can sit between the two devices.
-- **Take one key on the outside device.** Call `completePairing` once,
-  with the first public key the relay gives, and send the proof as the
-  session's first item.
+- **Send the proof first.** Pass `completePairing` the first public key
+  the relay gives, and send the proof as the session's first item.
 - **Show or send nothing else on the outside device until the user
   confirms there that the codes match.** When the user's device shows no
   code, or another one, the outside device paired with someone else: drop
@@ -183,7 +188,8 @@ app's routes look like these:
   UTF-8(`"conseal-pairing-acceptance:v1:" + requestId`). It opens only
   as its session, and gives the code again only with the proof.
 - The QR code's text is `conseal-pairing:v1:` and 145 bytes as base64url.
-  The browser checks the public key's point when it reads it.
+  Chromium, Firefox, Safari and Node check the public key's point when
+  they read it.
 - Keep the outside device's token and pending pairing in memory only, and
   send the token only to the relay.
 - Base64-encode the binary fields on the wire: the sealed items, the
