@@ -40,7 +40,7 @@ minimum strength or mandate the Secret Key. What a server can do in a join, rath
 
 **The defence:** AES-256-GCM is authenticated. Any change to the ciphertext, the IV or the AAD makes `unseal()`,
 `unsealMessage()` and `unsealEnvelope()` throw, and the tampered bytes never reach the caller. There is no
-decrypt-and-ignore-the-tag path. [§6.1](/docs/security/sync/#61-what-the-envelope-stops) says what the AAD adds for records and blobs.
+decrypt-and-ignore-the-tag path. [§7.1](/docs/security/sync/#71-what-the-envelope-stops) says what the AAD adds for records and blobs.
 
 ## 3.4 A network attacker
 
@@ -76,6 +76,11 @@ included, can read their bytes out of IndexedDB.
 | Key history | AES-GCM | The AEKs before the current one, sealed under it, AAD `conseal-history:v1` | A device that holds the newest AEK opens what the earlier ones sealed; the server can't ([§4.7](/docs/security/circle/#47-rotating-the-key)) |
 | Verification code | SHA-256 | First 80 bits, as 16 Crockford base32 characters: `XXXX-XXXX-XXXX-XXXX` | A server relaying a join needs a key whose code matches: 2⁸⁰ tries is out of reach live and as a precomputed table, where 32 bits falls to one GPU in under a minute. The alphabet has no I, L, O or U, so no two characters look alike |
 | Passphrase check | PBKDF2-HMAC-SHA256 | 200,000 iterations, random salt | Lets the joining device confirm the passphrase, sealed so the server can't guess against it ([§4.2](/docs/security/circle/#42-what-circleclient-adds)) |
-| Records and blobs | AES-GCM | A fresh 256-bit DEK per write and per blob, AAD `conseal-sync:v1:<collectionId>:<recordId>`, and `:<blobId>` for a blob | Binds each ciphertext to its place ([§6.1](/docs/security/sync/#61-what-the-envelope-stops)) |
-| Sealed backup | AES-GCM | A random key wrapped like the AEK, one AES-GCM chunk per 1 MiB, each with an AAD naming the backup, the chunk's place and whether it's the last | Streams both ways, and a changed, dropped, moved or truncated chunk fails ([§9](/docs/security/export-import/)) |
+| Records and blobs | AES-GCM | A fresh 256-bit DEK per write and per blob, AAD `conseal-sync:v1:<collectionId>:<recordId>`, and `:<blobId>` for a blob | Binds each ciphertext to its place ([§7.1](/docs/security/sync/#71-what-the-envelope-stops)) |
+| Sealed backup | AES-GCM | A random key wrapped like the AEK, one AES-GCM chunk per 1 MiB, each with an AAD naming the backup, the chunk's place and whether it's the last | Streams both ways, and a changed, dropped, moved or truncated chunk fails ([§10](/docs/security/export-import/)) |
+| Pairing keys | HKDF-SHA-256 | The ECDH secret of the two devices' P-256 key pairs as the key, the offer's 32-byte random secret as the salt, info `conseal-pairing:v1:key:offerer` or `conseal-pairing:v1:key:accepter` followed by the request id and both public keys' points; two 256-bit AES-GCM keys | One key for each direction, bound to the session. The secret travels only in the QR code, so a relay that swaps a public key derives nothing that opens ([§6.2](/docs/security/pairing/#62-what-conseal-enforces)) |
+| Pairing code | HKDF-SHA-256 | As the keys, with info `conseal-pairing:v1:code` and the same context; 64 bits reduced mod 10⁶ to six digits | The accepting device shows it only once the outside device's proof opens, after the outside device has taken its one key, so no one can pick a key to match a code they saw. A device the outside device didn't pair with shows no code at all ([§6.2](/docs/security/pairing/#62-what-conseal-enforces)) |
+| Pairing items | AES-GCM | The sending side's key, a 12-byte random IV before the ciphertext, AAD `conseal-pairing-item:v1:<requestId>:<itemId>` | Binds each item to its session and its id ([§6.2](/docs/security/pairing/#62-what-conseal-enforces)) |
+| Pairing proof | AES-GCM | The outside device's key, an empty plaintext, a 12-byte random IV, AAD `conseal-pairing-proof:v1:<requestId>` | Opens on the accepting device only when the outside device took that device's key ([§6.2](/docs/security/pairing/#62-what-conseal-enforces)) |
+| Sealed acceptance | AES-GCM | The circle AEK, over the accepting device's two keys and the code's 64 bits, a 12-byte random IV, AAD `conseal-pairing-acceptance:v1:<requestId>` | Keeps the accepting device's side across a reload or a lock, bound to its session ([§6.2](/docs/security/pairing/#62-what-conseal-enforces)) |
 | Randomness | `crypto.getRandomValues` | — | A CSPRNG from the browser or OS; no user-space RNG |

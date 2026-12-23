@@ -18,7 +18,7 @@ sidebar:
 
 What Conseal protects, against whom, and what it relies on. Each section says what Conseal enforces, what that
 depends on, and what it leaves to the app. What Conseal doesn't protect against, and what the app must provide for
-any of this to hold, close the document ([§12](/docs/security/limits/) to [§14](/docs/security/out-of-scope/#14-out-of-scope)).
+any of this to hold, close the document ([§13](/docs/security/limits/) to [§15](/docs/security/out-of-scope/#15-out-of-scope)).
 
 ## 1. The system
 
@@ -28,8 +28,9 @@ plaintext and never bare key material. Every cryptographic operation happens on 
 
 It has four layers, one per entry point of `@consealdev/conseal`:
 
-- **The core** (`@consealdev/conseal`): the primitives, the circle that shares a user's key between their devices, and
-  channels that share a key between users.
+- **The core** (`@consealdev/conseal`): the primitives, the circle that shares a user's key between their devices,
+  channels that share a key between users, and pairing, which gives a device outside the circle one sealed session
+  with one of its devices.
 - **Sync** (`@consealdev/conseal/sync`): `CircleClient`, which runs the circle's join ceremony against a backend, and
   `SyncEngine`, which moves the user's records between their devices as the contract in [`spec/`](https://github.com/consealdev/conseal/tree/main/spec) defines.
 - **The ceremony screens** (`@consealdev/conseal/ui`): Lit components over `CircleClient`, with no crypto or HTTP of
@@ -37,36 +38,38 @@ It has four layers, one per entry point of `@consealdev/conseal`:
 - **The user's own storage** (`@consealdev/conseal/cloud/folder`,
   `/cloud/dropbox` and `/cloud/onedrive`): transports that sync the records
   and run the circle in a folder on the user's computer, or on their Dropbox
-  or personal OneDrive, with no server ([§10](/docs/security/own-storage/)).
+  or personal OneDrive, with no server ([§11](/docs/security/own-storage/)).
 
 ### Key assets
 
 | Asset | Description | Where it lives |
 |---|---|---|
 | **AEK** (Account Encryption Key) | The user's root AES-256-GCM key. It seals their data, or the DEKs that seal it | Each device, as a non-extractable `CryptoKey` |
-| **Wrapped AEK** | The AEK under PBKDF2 + AES-GCM, one per device | The server, or the user's own storage ([§10](/docs/security/own-storage/)) |
+| **Wrapped AEK** | The AEK under PBKDF2 + AES-GCM, one per device | The server, or the user's own storage ([§11](/docs/security/own-storage/)) |
 | **AEK commitment** | SHA-256 of the AEK | The server, or the user's own storage |
 | **Secret Key (SK)** | A 128-bit second factor for wrapping the AEK | The device only, such as `localStorage` or a `CircleStore` |
 | **Passphrase** | The user's chosen credential, combined with the SK in PBKDF2 | The user's memory |
 | **BIP-39 mnemonic** | 24 words the AEK is derived from, kept as an offline backup. A rotation makes new words, and the newest are the ones that recover the circle | The user's written record only |
 | **Key history** | The AEKs the circle held before its current one, sealed under it (AES-GCM, bound to `conseal-history:v1`) | The server, or the user's own storage, and each device keeps a copy |
 | **DEK** (Data Encryption Key) | A fresh AES-256-GCM key per record write and per blob, sealed under the AEK | Beside its ciphertext |
-| **Plaintext** | The app's data before sealing | JavaScript memory, and with sync, the app's `RecordStore` ([§6](/docs/security/sync/)), unless the engine seals it there |
+| **Plaintext** | The app's data before sealing | JavaScript memory, and with sync, the app's `RecordStore` ([§7](/docs/security/sync/)), unless the engine seals it there |
 | **Ciphertext** | AES-256-GCM sealed records and blobs | The server and its object storage, or the user's own storage |
-| **Identity key pairs** | The user's ECDH and ECDSA key pairs, for messages sealed to them and signatures they make | Public keys wherever the app publishes them. Private keys on the device, and with sync in the keyring record of the `_keyring` collection ([§7](/docs/security/identity/)) |
+| **Identity key pairs** | The user's ECDH and ECDSA key pairs, for messages sealed to them and signatures they make | Public keys wherever the app publishes them. Private keys on the device, and with sync in the keyring record of the `_keyring` collection ([§8](/docs/security/identity/)) |
 | **Passphrase check** | A salted PBKDF2 hash of the approving device's passphrase, with a digest of the sealed AEK | Sealed to the joining device, only while a join runs |
 | **Channel AEK** | An AES-256-GCM key shared by a channel's members, across users | Members' devices, as a non-extractable `CryptoKey` |
 | **Wrapped channel AEK** | The channel AEK under one member's circle AEK (AES-GCM, bound to the channel id) | The server, one per member |
 | **Sealed backup** | An export of the user's records, under a passcode | Wherever the user keeps it |
-| **Storage tokens** | The app's access and refresh tokens to the user's Dropbox or OneDrive, which reach the app's folder there | Where the app keeps them ([§10.5](/docs/security/own-storage/#105-the-sign-in)) |
+| **Pairing keys** | Two AES-256-GCM keys, one for each direction, for one session between a device outside the circle and one of its devices, derived with the offer's secret, which travels only in a QR code ([§6](/docs/security/pairing/)) | The two devices, as non-extractable `CryptoKey`s, for as long as the app keeps the session. The accepting device can also keep its side sealed under its circle AEK |
+| **Storage tokens** | The app's access and refresh tokens to the user's Dropbox or OneDrive, which reach the app's folder there | Where the app keeps them ([§11.5](/docs/security/own-storage/#115-the-sign-in)) |
 
 ## 2. Who is trusted
 
 | Party | Trusted with |
 |---|---|
-| The user's devices | Plaintext and the AEK. A device that runs an attacker's script (XSS, a malicious extension) can use both ([§12.1](/docs/security/limits/#121-cross-site-scripting-xss)) |
+| The user's devices | Plaintext and the AEK. A device that runs an attacker's script (XSS, a malicious extension) can use both ([§13.1](/docs/security/limits/#131-cross-site-scripting-xss)) |
 | The server, its storage and its operator | Availability and honest ordering. Never with content: everything it stores is sealed before it leaves a device |
 | The host app's sign-in | Which user a request belongs to. Whoever can sign in as the user can read and write their ciphertext, but not open it |
-| The user's own storage, and whoever has its login or, for a folder, can read and write it | As the server, though it keeps none of the circle's rules: the devices keep them ([§10](/docs/security/own-storage/)) |
+| The user's own storage, and whoever has its login or, for a folder, can read and write it | As the server, though it keeps none of the circle's rules: the devices keep them ([§11](/docs/security/own-storage/)) |
+| A device outside the circle, paired for a session | What the user sends it in that session. Never the AEK or any key the circle holds ([§6](/docs/security/pairing/)) |
 | The network | Nothing. TLS protects requests, and presigned URLs carry their own short-lived authority |
-| The browser's `SubtleCrypto` | Every cryptographic operation. A backdoored browser breaks everything ([§13](/docs/security/assumptions/)) |
+| The browser's `SubtleCrypto` | Every cryptographic operation. A backdoored browser breaks everything ([§14](/docs/security/assumptions/)) |
