@@ -64,7 +64,7 @@ A per-file or per-record AES-256-GCM key. A common pattern is to generate a fres
 
 A key-agreement protocol that lets two parties independently derive the same shared secret using only their public keys — no prior shared secret required. Conseal generates an ephemeral key pair per message, derives a one-time AES key from it, then discards the ephemeral private key. This provides forward secrecy: compromising a long-term key does not expose past messages.
 
-**Used by:** [`sealMessage`](/docs/core/ecdh/), `unsealMessage`
+**Used by:** [`sealMessage`](/docs/core/ecdh/), `unsealMessage`, and [pairing](/docs/core/pairing/), with a key pair on each device
 
 ## ECDSA P-256
 
@@ -94,7 +94,7 @@ See [AES-256-GCM](#aes-256-gcm). GCM combines CTR-mode encryption with a GHASH a
 
 Derives a key from input that is already random. Conseal uses HKDF-SHA-256 to turn a mnemonic's 256 bits of entropy into the AEK, with the info label `conseal-mnemonic-aek-v1` to keep that key apart from any other use of the same entropy. Unlike PBKDF2 it is fast, which is safe because the input isn't guessable.
 
-**Used by:** [`recoverWithMnemonic`](/docs/core/mnemonic/), `initCircle`
+**Used by:** [`recoverWithMnemonic`](/docs/core/mnemonic/), `initCircle`, and [pairing](/docs/core/pairing/), over the ECDH secret of the two devices
 
 ## IV
 
@@ -123,6 +123,12 @@ An algorithm that turns input into a fixed-length cryptographic key. Conseal use
 Encrypting one key with another. Conseal wraps the AEK with AES-GCM under a PBKDF2-derived wrapping key, with a random 12-byte IV at the start of `wrappedKey`. It doesn't use AES-KW (RFC 3394), the algorithm made for this: WebKit doesn't enforce AES-KW's integrity check, so a wrong passphrase could unwrap to garbage instead of throwing. AES-GCM's tag is checked on every engine.
 
 **Used by:** [`wrapKey`](/docs/core/pbkdf2/), `unwrapKey`
+
+## Pairing code
+
+Six digits that a device outside the circle and the user's device both show when they pair for a session. The user's device shows its code only once the outside device's proof, its first item, opens there, which it does only when the outside device took that device's key. The user confirms the two match on the outside device before it shows or sends anything.
+
+**Derived by:** [`completePairing`](/docs/core/pairing/), `confirmPairing`
 
 ## PBKDF2
 

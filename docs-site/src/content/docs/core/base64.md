@@ -2,7 +2,7 @@
 title: "Base64 encoding"
 description: "Convert binary data to and from standard base64 and base64url with toBase64, fromBase64, toBase64Url and fromBase64Url from the Conseal crypto core."
 sidebar:
-    order: 13
+    order: 14
 ---
 
 Base64 encoding and decoding utilities for converting between binary data and text-safe strings.

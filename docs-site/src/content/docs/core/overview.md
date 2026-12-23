@@ -28,6 +28,7 @@ import { generateAesKey, seal, unseal } from '@consealdev/conseal';
 - [Passcode envelopes](/docs/core/envelope/): Data for someone without an account, opened with a passcode. Calls: `sealEnvelope`, `unsealEnvelope`, `encodeEnvelope`, `decodeEnvelope`.
 - [The circle](/docs/core/circle/): A user's devices sharing one key, joined by a confirmed code. Calls: `initCircle`, `createJoinRequest`, `authorizeJoin`, `finalizeJoin`, `deriveVerificationCode`.
 - [Channels](/docs/core/channels/): A key shared between users. Calls: `createChannel`, `unwrapChannelAEK` and the channel join calls.
+- [Pairing](/docs/core/pairing/): One sealed session with a device outside the circle, confirmed by a proof and a code. Calls: `createPairingOffer`, `acceptPairingOffer`, `completePairing`, `confirmPairing` and the item calls.
 - [Base64](/docs/core/base64/) and [digest](/docs/core/digest/): Encoding and SHA-256. Calls: `toBase64`, `fromBase64`, `toBase64Url`, `fromBase64Url`, `digest`.
 
 The terms are in the [glossary](/docs/concepts/glossary/).
