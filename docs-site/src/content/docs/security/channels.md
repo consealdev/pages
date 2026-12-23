@@ -45,4 +45,4 @@ without a member's circle AEK or the invitee's ephemeral private key.
 ## 5.4 What the server still learns
 
 Who is in which channel, when invites happen, and the size and timing of what members write. Channels hide content,
-not membership ([§11](/docs/security/server-knowledge/)).
+not membership ([§12](/docs/security/server-knowledge/)).
