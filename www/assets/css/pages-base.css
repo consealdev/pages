@@ -25,9 +25,8 @@
        on --bg-sunken. Its dark one, #898d93, clears it too, at 4.55 on --bg-elev; this file's is a step
        lighter.
 
-   Until lpdf moves onto this file (the last phase of
-   internal/Codesense/1.refine/Codesense-product-sites.md) it keeps its own copy of these rules, and the
-   two are meant to stay in step: a change to a shared rule goes in both. What lpdf has and this file
+   Until lpdf moves onto this file, it keeps its own copy of these rules, and the two are meant to stay
+   in step: a change to a shared rule goes in both. What lpdf has and this file
    does not: its brand token and Radley face, the old docs engine (the docs are Starlight now), and the
    blocks no live page uses. What this file has and lpdf does not: .tier-card__cta--disabled, which
    lpdf only gets from portal.css, so on lpdf.io a "Coming soon" button looks live. */
