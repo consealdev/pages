@@ -28,8 +28,7 @@
    Until lpdf moves onto this file, it keeps its own copy of these rules, and the two are meant to stay
    in step: a change to a shared rule goes in both. What lpdf has and this file
    does not: its brand token and Radley face, the old docs engine (the docs are Starlight now), and the
-   blocks no live page uses. What this file has and lpdf does not: .tier-card__cta--disabled, which
-   lpdf only gets from portal.css, so on lpdf.io a "Coming soon" button looks live. */
+   blocks no live page uses. */
 
 /* The figures face, for prices and anything else that has to be read as a number
    rather than looked at. A mono gives every digit the same width, so a column of
@@ -728,12 +727,13 @@ a.home-link:hover { opacity: 0.8; }
 }
 
 /* A tier whose button is not live yet. Beaten to the outline and the hover fill above by being
-   inert: a disabled button that fills on hover reads as a live one. Mirrors portal.css. */
+   inert: a disabled button that fills on hover reads as a live one. Grey, not faded: --text-subtle
+   clears 4.5:1 on --bg-elev in both themes, and an opacity of 0.6 took it to about 2.6. Mirrors
+   portal.css. */
 .tier-card__cta--disabled {
     color: var(--text-subtle);
     border-color: var(--border);
     background: transparent;
     cursor: default;
-    opacity: 0.6;
     pointer-events: none;
 }
