@@ -16,8 +16,8 @@
 // A page with no footer to draw is left as it is, and so is one that was drawn already: its element is not empty.
 //
 // Usage: node prerender-footer.mjs <site-dir> <site-url>
-//   <site-url> is the address the site's root is served at, with its slash: https://conseal.dev/, or
-//   https://paysignal.github.io/pages/ for a site served under a path.
+//   <site-url> is the address the site's root is served at, with its slash, such as https://conseal.dev/. Every
+//   site is served at the root of its domain, where the footer's logo links.
 
 import { promises as fs } from 'node:fs';
 import path from 'node:path';
