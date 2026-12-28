@@ -10,6 +10,8 @@ device joins or a revoked one tries to reach the server. Register an implementat
 for each request, and without one the hooks do nothing.
 
 ```csharp
+using Conseal.Hooks;
+
 public sealed class MyCircleNotifications : IConsealSyncHooks
 {
     public async Task OnDeviceJoinedAsync(string userId, string deviceId, DeviceJoinKind kind, CancellationToken cancellationToken)

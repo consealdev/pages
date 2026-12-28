@@ -24,6 +24,9 @@ It targets .NET 10.
 ## Setup
 
 ```csharp
+using Conseal.Endpoints;
+using Conseal.Extensions;
+
 // Sign-in is the app's own, AuthStack or any other: Conseal Sync has no identity of its own.
 builder.Services.AddAuthentication(/* ... */);
 builder.Services.AddAuthorization();
