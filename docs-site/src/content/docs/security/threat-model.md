@@ -12,7 +12,7 @@ sidebar:
 > **Scope:** `@consealdev/conseal` with its `/sync`, `/ui`,
 > `/cloud/folder`, `/cloud/dropbox` and `/cloud/onedrive` entry points, the wire
 > contract in [`spec/`](https://github.com/consealdev/conseal/tree/main/spec), backends that serve it, such as
-> `ConsealDev.Conseal`, and the user's own storage: a folder on their
+> `Conseal`, and the user's own storage: a folder on their
 > computer, their Dropbox or their personal OneDrive
 > **Audience:** integrators, security reviewers and auditors
 

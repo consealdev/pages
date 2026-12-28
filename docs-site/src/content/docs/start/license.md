@@ -5,7 +5,7 @@ sidebar:
     order: 3
 ---
 
-Conseal's two packages, `@consealdev/conseal` and `ConsealDev.Conseal`, are available under two licenses, and an app uses
+Conseal's two packages, `@consealdev/conseal` and `Conseal`, are available under two licenses, and an app uses
 them under one. The licenses decide: this page says what they mean for an app, and where it and they differ, they win.
 
 ## The AGPL
@@ -14,7 +14,7 @@ The [GNU Affero General Public License, version 3 or any later version](https://
 nothing. An app whose source is fully open under the AGPL, or under a license compatible with it, needs no other license.
 Both packages run inside the app, so the AGPL's terms reach the app too. Each package carries the license as its `LICENSE`
 file: [`@consealdev/conseal`](https://github.com/consealdev/conseal-js/blob/main/LICENSE) and
-[`ConsealDev.Conseal`](https://github.com/consealdev/conseal-dotnet/blob/main/LICENSE).
+[`Conseal`](https://github.com/consealdev/conseal-dotnet/blob/main/LICENSE).
 
 ## The Commercial License
 

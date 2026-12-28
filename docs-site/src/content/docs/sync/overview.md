@@ -26,7 +26,7 @@ The app supplies the HTTP and the local storage:
 | `SyncEngine` | A `SyncTransport`, a `RecordStore`, and a keyring: anything with an `aek()` method, such as a `CircleClient` | `FetchSyncTransport`, `MemoryRecordStore` |
 
 The fetch transports talk to a [backend](/docs/dotnet/overview/) that serves the routes of the [API](/docs/api/overview/),
-such as `ConsealDev.Conseal`. A backend with routes of its own needs [a transport written for them](/docs/sync/storage/).
+such as `Conseal`. A backend with routes of its own needs [a transport written for them](/docs/sync/storage/).
 With no backend, [the folder transports](/docs/cloud/folder/),
 [the Dropbox transports](/docs/cloud/dropbox/) and
 [the OneDrive transports](/docs/cloud/onedrive/) keep the records and the

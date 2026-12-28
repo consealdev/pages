@@ -7,7 +7,7 @@ sidebar:
 
 Content too large for a record, such as a photo or a PDF, goes in a blob. A blob is sealed on the device under a DEK of its
 own, and moved between the device and object storage through URLs the server presigns, so its bytes never pass through the
-API. A collection has blobs when the backend gives it a `maxBlobBytes`: with `ConsealDev.Conseal`, that is
+API. A collection has blobs when the backend gives it a `maxBlobBytes`: with `Conseal`, that is
 [`WithBlobs`](/docs/dotnet/blobs/).
 
 ```ts
