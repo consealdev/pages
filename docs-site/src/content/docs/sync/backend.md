@@ -7,7 +7,7 @@ sidebar:
 
 `FetchSyncTransport` and `FetchCircleTransport` are the transports for a
 backend that serves the routes of the [API](/docs/api/overview/), such as
-[`ConsealDev.Conseal`](/docs/dotnet/overview/). The sync routes are the
+[`Conseal`](/docs/dotnet/overview/). The sync routes are the
 contract's `openapi.yaml`, and the circle routes its `circle.yaml`. Give
 each transport the URL where the backend maps its route group, and a `fetch`
 that signs the request in. The sync transport also takes the device's

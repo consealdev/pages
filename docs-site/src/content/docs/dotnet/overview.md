@@ -1,12 +1,12 @@
 ---
 title: .NET backend
-description: "ConsealDev.Conseal, the ASP.NET Core backend for Conseal: it serves the sync and circle routes and stores the ciphertext it is sent."
+description: "Conseal's .NET package, the ASP.NET Core backend: it serves the sync and circle routes and stores the ciphertext it is sent."
 sidebar:
     label: Overview
     order: 0
 ---
 
-`ConsealDev.Conseal` is a NuGet package for ASP.NET Core. It serves the routes the client's
+`Conseal` is a NuGet package for ASP.NET Core. It serves the routes the client's
 [sync](/docs/sync/overview/) and circle calls use, over DynamoDB, and stores and orders what it is sent: ciphertext,
 wrapped keys, salts and public keys. It has no key that opens any of it. Sealing, opening and merging run on the client, in
 [`@consealdev/conseal/sync`](/docs/sync/overview/).
@@ -16,7 +16,7 @@ The routes follow the [API](/docs/api/overview/), so a backend in another langua
 ## Install
 
 ```sh
-dotnet add package ConsealDev.Conseal
+dotnet add package Conseal
 ```
 
 It targets .NET 10.

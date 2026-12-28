@@ -1,6 +1,6 @@
 ---
 title: Configuration
-description: "The ConsealSync and ConsealSync:Blobs settings of ConsealDev.Conseal: the cursor signing key, collections, limits and blob storage, checked at startup."
+description: "The ConsealSync and ConsealSync:Blobs settings of Conseal's .NET package: the cursor signing key, collections, limits and blob storage, checked at startup."
 sidebar:
     order: 1
 ---

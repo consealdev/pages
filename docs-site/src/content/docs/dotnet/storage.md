@@ -1,6 +1,6 @@
 ---
 title: Storage
-description: "How ConsealDev.Conseal stores records and circles in DynamoDB: the two tables, the guarantee that a pull never skips a write, and the limits that follow."
+description: "How Conseal's .NET package stores records and circles in DynamoDB: the two tables, the guarantee that a pull never skips a write, and the limits that follow."
 sidebar:
     order: 2
 ---
