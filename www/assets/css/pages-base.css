@@ -106,12 +106,16 @@ html, body { height: 100%; margin: 0; padding: 0; background: var(--bg); color: 
    of the window. The header is position:fixed, so it still belongs to the window rather than
    to the body. The scrollbar gutter stays reserved so the content does not shift either.
 
+   <body> is placed with position:absolute, not fixed: the window doesn't scroll, so both put it
+   in the same place, and Safari clips a fixed element inside a fixed element that scrolls.
+   The header disappeared in Safari on a Mac while <body> was fixed.
+
    Only where the pointer is a mouse: that is where a scrollbar is drawn beside the header.
    Touch screens scroll the window, below. */
 @media (hover: hover) and (pointer: fine) {
     html { overflow: hidden; }
     body {
-        position: fixed;
+        position: absolute;
         inset: var(--nav-h) 0 0;
         height: auto;
         overflow-y: auto;
