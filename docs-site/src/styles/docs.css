@@ -49,17 +49,20 @@ site-search button[data-open-modal] {
    either. src/components/page-frame.astro handles what assumed a window scroll.
 
    Only where the pointer is a mouse, which is where a scrollbar is drawn beside the header.
-   A touch screen scrolls the window, as Starlight does. iOS Safari clips a position:fixed
-   element that is inside a scrolling element but outside its box, and the "On this page" bar
-   is both: it is in .main-frame and above it. It disappeared there, and a touch screen has
-   no scrollbar to keep out from beside the header anyway. */
+   A touch screen scrolls the window, as Starlight does, and has no scrollbar to keep out from
+   beside the header anyway.
+
+   The frame is position:absolute, not fixed. The window doesn't scroll, so both place it the
+   same, and Safari clips a position:fixed element that is inside a fixed element that scrolls
+   but outside its box. The "On this page" bar is both: it is in .main-frame and above it. It
+   disappeared in Safari, on a Mac as on an iPhone, while the frame was fixed. */
 @media (hover: hover) and (pointer: fine) {
     html {
         overflow: hidden;
     }
 
     .main-frame {
-        position: fixed;
+        position: absolute;
         inset: calc(var(--sl-nav-height) + var(--sl-mobile-toc-height)) 0 0;
         padding-top: 0;
         overflow-y: auto;
